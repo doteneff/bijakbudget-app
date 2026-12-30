@@ -1,0 +1,132 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../providers/data_providers.dart';
+import '../providers/session_provider.dart';
+import '../providers/theme_provider.dart';
+import 'ui.dart';
+
+/// A scrolling tab under a frosted header. The avatar always leads to the account.
+class TabPage extends ConsumerWidget {
+  final String title;
+  final List<Widget> children;
+
+  /// Stays in the header while the page scrolls.
+  final Widget? pinned;
+
+  /// Avatar and book switch. The account page itself needs neither.
+  final bool controls;
+
+  const TabPage(
+      {super.key,
+      required this.title,
+      required this.children,
+      this.pinned,
+      this.controls = true});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(sessionProvider.select((s) => s.user));
+    final surface = Theme.of(context).colorScheme.surface;
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        titleSpacing: 12,
+        flexibleSpace: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: ColoredBox(
+                color: surface.withValues(alpha: 0.82),
+                child: const SizedBox.expand()),
+          ),
+        ),
+        title: Row(
+          children: [
+            if (controls)
+              Tooltip(
+                message: 'Buka akun',
+                child: InkResponse(
+                  radius: 26,
+                  onTap: () => context.go('/account'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Avatar(
+                        name: user?.name ?? '',
+                        url: user?.avatarUrl,
+                        radius: 20),
+                  ),
+                ),
+              ),
+            SizedBox(width: controls ? 6 : 4),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(title, style: const TextStyle(fontSize: 21)),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          const _ThemeSwitch(),
+          if (controls)
+            ConstrainedBox(
+              // Leaves room for the avatar and at least the start of the title.
+              constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width - 192),
+              child:
+                  const FittedBox(fit: BoxFit.scaleDown, child: BookSwitch()),
+            ),
+          SizedBox(width: controls ? 16 : 8),
+        ],
+        bottom: pinned == null
+            ? null
+            : PreferredSize(
+                preferredSize: const Size.fromHeight(58),
+                child: Padding(
+                    padding: const EdgeInsets.only(bottom: 10), child: pinned)),
+      ),
+      body: Builder(builder: (context) {
+        final top = MediaQuery.paddingOf(context).top;
+        return RefreshIndicator(
+          edgeOffset: top,
+          onRefresh: () async => refreshData(ref),
+          child: ListView(
+            padding: EdgeInsets.only(top: top + 4, bottom: dockSpace),
+            children: children,
+          ),
+        );
+      }),
+    );
+  }
+}
+
+/// Day or night in one tap. Following the phone's setting is still possible in the account.
+class _ThemeSwitch extends ConsumerWidget {
+  const _ThemeSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return IconButton(
+      tooltip: dark ? 'Mode terang' : 'Mode gelap',
+      onPressed: () => ref
+          .read(themeModeProvider.notifier)
+          .set(dark ? ThemeMode.light : ThemeMode.dark),
+      icon: AnimatedSwitcher(
+        duration: motion(context, 360),
+        switchInCurve: glide,
+        transitionBuilder: (child, t) => RotationTransition(
+            turns: Tween(begin: 0.75, end: 1.0).animate(t),
+            child: FadeTransition(opacity: t, child: child)),
+        child: Icon(
+            dark ? PhosphorIconsRegular.sun : PhosphorIconsRegular.moonStars,
+            key: ValueKey(dark),
+            size: 22),
+      ),
+    );
+  }
+}

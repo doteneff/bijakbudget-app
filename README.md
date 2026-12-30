@@ -1,35 +1,13 @@
-# BijakBudget (Mobile) 📱
+# BijakBudget (Mobile)
 
-BijakBudget is a family-centric financial tracking application designed to help households manage their income, expenses, and savings goals collectively.
+Family and personal budget tracker built with Flutter. Backend: `bijakbudget-api` (Go, Gin, PostgreSQL).
 
-## 🚀 Project Status: Mobile-First Phase
-Currently focusing on UI/UX development and local state management before integrating with the Go Fiber backend.
+- [Setup and run](docs/SETUP.md)
+- [What is done, what is not yet verified](docs/PROGRESS.md)
+- [Design notes](docs/DESIGN.md)
 
-## 🏁 Getting Started
+## Structure
 
-### Installation
-1. Clone the repository:
-`bash
-git clone https://github.com/doteneff/bijakbudget-mobile.git
-`
-
-2. Navigate to the project folder:
-`bash
-cd bijakbudget-app
-`
-
-3. Get dependencies:
-`bash
-flutter pub get
-`
-
-4. Run the app:
-`bash
-flutter run
-`
-
-## 📂 Project Structure
-- `lib/models`: Data structures for transactions and users.
-- `lib/screens`: UI Pages (Dashboard, Add Transaction, etc.).
-- `lib/widgets`: Reusable UI components.
-- `lib/services`: Logic for API calls (to be connected to Go Fiber).
+- `lib/core` models, providers, services, router, theme, shared widgets
+- `lib/features` one folder per area: auth, home, transactions, categories, assets, profile
+- `test` widget tests with a fake server
