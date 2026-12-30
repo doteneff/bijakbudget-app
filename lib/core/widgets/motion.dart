@@ -148,7 +148,7 @@ class PillSwitch<T> extends StatelessWidget {
                 customBorder: const StadiumBorder(),
                 onTap: () => onChanged(value),
                 child: Container(
-                  constraints: BoxConstraints(minHeight: compact ? 44 : 50),
+                  constraints: BoxConstraints(minHeight: compact ? 40 : 44),
                   padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 6),
                   // Without a height factor this would fill whatever height is offered.
                   child: Align(
@@ -156,7 +156,7 @@ class PillSwitch<T> extends StatelessWidget {
                       child: AnimatedDefaultTextStyle(
                         duration: motion(context, 220),
                         style: DefaultTextStyle.of(context).style.copyWith(
-                            fontSize: compact ? 13 : 14,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: value == selected
                                 ? colors.onPrimary

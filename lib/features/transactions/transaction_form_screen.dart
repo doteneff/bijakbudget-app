@@ -10,13 +10,25 @@ import '../../core/providers/session_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/api_client.dart';
 import '../../core/widgets/ui.dart';
+import '../assets/wallet_picker.dart';
+import '../categories/category_picker.dart';
+import 'entry_switch.dart';
 import 'transaction_detail.dart';
 
 class TransactionFormScreen extends ConsumerStatefulWidget {
   final Txn? existing;
   final DateTime? initialDate;
 
-  const TransactionFormScreen({super.key, this.existing, this.initialDate});
+  /// Starting values for a new entry.
+  final bool isIncome;
+  final String amount;
+
+  const TransactionFormScreen(
+      {super.key,
+      this.existing,
+      this.initialDate,
+      this.isIncome = false,
+      this.amount = ''});
 
   @override
   ConsumerState<TransactionFormScreen> createState() =>
@@ -32,16 +44,53 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   Uint8List? _photo;
   String _photoName = '';
   bool _photoRemoved = false;
-  late final _amount =
-      TextEditingController(text: formatAmountInput(_old?.amount ?? 0));
+  late final _amount = TextEditingController(
+      text: _old == null ? widget.amount : formatAmountInput(_old.amount));
   late final _title = TextEditingController(
       text:
           _old == null || _old.title == _old.category?.name ? '' : _old.title);
   late final _note = TextEditingController(text: _old?.note ?? '');
-  late bool _isIncome = _old?.isIncome ?? false;
+  late bool _isIncome = _old?.isIncome ?? widget.isIncome;
   late String? _categoryId = _old?.categoryId;
+  late String? _assetId = _old?.asset?.id;
+  bool _walletChosen = false;
   late DateTime _date =
       _old?.date ?? widget.initialDate ?? dateOnly(DateTime.now());
+
+  @override
+  void initState() {
+    super.initState();
+    if (_old == null) _suggestWallet();
+  }
+
+  /// Starts a new entry on the wallet used last, as long as it still exists.
+  Future<void> _suggestWallet() async {
+    try {
+      final last = await ref.read(storeProvider).read(lastWalletKey(ref));
+      if (last == null || !mounted) return;
+      final assets = await ref.read(assetsProvider.future);
+      if (mounted &&
+          !_walletChosen &&
+          assets.any((a) => a.id == last && walletTypes.contains(a.type))) {
+        setState(() => _assetId = last);
+      }
+    } on ApiException {
+      // Only a convenience: the entry can be saved without a wallet.
+    }
+  }
+
+  void _setIncome(bool value) {
+    if (value == _isIncome) return;
+    setState(() {
+      _isIncome = value;
+      _categoryId = null;
+    });
+  }
+
+  void _chooseWallet(String? id) => setState(() {
+        _walletChosen = true;
+        _assetId = id;
+      });
 
   @override
   void dispose() {
@@ -68,6 +117,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
           'amount': parseAmount(_amount.text),
           'type': _isIncome ? 'income' : 'expense',
           'categoryId': _categoryId,
+          'assetId': _assetId,
           'date': apiDate(_date),
           'title': _title.text.trim(),
           'note': _note.text.trim().isEmpty ? null : _note.text.trim(),
@@ -87,6 +137,9 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       }
     });
     if (ok && mounted) {
+      if (_old == null) {
+        ref.read(storeProvider).write(lastWalletKey(ref), _assetId).ignore();
+      }
       refreshData(ref);
       Navigator.pop(context);
     }
@@ -140,103 +193,92 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       body: SafeArea(
         child: Form(
           key: _form,
-          child: ListView(
+          // Not a lazy list: fields scrolled away would skip validation.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
-            children: [
-              if (family)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
-                  child: Text(
-                      'Disimpan di buku keluarga dan terlihat oleh semua anggota.'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (family)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 12),
+                    child: Text(
+                        'Disimpan di buku keluarga dan terlihat oleh semua anggota.'),
+                  ),
+                if (_old == null)
+                  EntrySwitch(
+                    _isIncome ? Entry.income : Entry.expense,
+                    amount: _amount,
+                    date: widget.initialDate,
+                    onChanged: (e) => _setIncome(e == Entry.income),
+                  )
+                else
+                  PillSwitch<bool>(
+                    options: const [
+                      (false, 'Pengeluaran'),
+                      (true, 'Pemasukan')
+                    ],
+                    selected: _isIncome,
+                    onChanged: _setIncome,
+                  ),
+                const SizedBox(height: 12),
+                AnimatedContainer(
+                  duration: motion(context, 360),
+                  curve: glide,
+                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 14),
+                  decoration: BoxDecoration(
+                      color: _isIncome ? colors.incomeTile : colors.expenseTile,
+                      borderRadius: BorderRadius.circular(24)),
+                  child:
+                      AmountField(_amount, autofocus: _old == null, bare: true),
                 ),
-              PillSwitch<bool>(
-                options: const [(false, 'Pengeluaran'), (true, 'Pemasukan')],
-                selected: _isIncome,
-                onChanged: (v) {
-                  if (v == _isIncome) return;
-                  setState(() {
-                    _isIncome = v;
-                    _categoryId = null;
-                  });
-                },
-              ),
-              const SizedBox(height: 12),
-              AnimatedContainer(
-                duration: motion(context, 360),
-                curve: glide,
-                padding: const EdgeInsets.fromLTRB(22, 18, 22, 14),
-                decoration: BoxDecoration(
-                    color: _isIncome ? colors.incomeTile : colors.expenseTile,
-                    borderRadius: BorderRadius.circular(32)),
-                child:
-                    AmountField(_amount, autofocus: _old == null, bare: true),
-              ),
-              const SizedBox(height: 16),
-              AsyncView(
-                ref.watch(categoriesProvider),
-                onRetry: () => refreshData(ref),
-                builder: (all) {
-                  final options =
-                      all.where((c) => c.isIncome == _isIncome).toList();
-                  // Keep a since-deleted category selectable on its old entry.
-                  final kept = _old?.category;
-                  if (kept != null &&
-                      kept.isIncome == _isIncome &&
-                      !options.any((c) => c.id == kept.id)) {
-                    options.add(kept);
-                  }
-                  if (options.isEmpty) {
-                    return const Text(
-                        'Belum ada kategori. Tambahkan di Akun › Kategori.');
-                  }
-                  return Morph(
-                    id: _isIncome,
-                    child: ChoiceGrid([
-                      for (final c in options)
-                        ChoiceTile(categoryIcon(c.icon), c.name,
-                            hue: colors.category(c.icon),
-                            selected: _categoryId == c.id,
-                            onTap: () => setState(() => _categoryId = c.id)),
-                    ]),
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                icon: const Icon(PhosphorIconsRegular.calendarBlank, size: 18),
-                label: Text(longDate(_date)),
-                onPressed: () async {
-                  final picked = await showDatePicker(
-                      context: context,
-                      initialDate: _date,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2100));
-                  if (picked != null) setState(() => _date = picked);
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _title,
-                maxLength: 100,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                    labelText: 'Judul (opsional)', counterText: ''),
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _note,
-                maxLength: 500,
-                maxLines: 3,
-                minLines: 1,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                    labelText: 'Catatan (opsional)', counterText: ''),
-              ),
-              const SizedBox(height: 16),
-              _photoField(),
-              const SizedBox(height: 24),
-              BusyButton('Simpan', onPressed: _save),
-            ],
+                const SizedBox(height: 14),
+                CategoryPicker(
+                    isIncome: _isIncome,
+                    selected: _categoryId,
+                    kept: _old?.category,
+                    onChanged: (id) => setState(() => _categoryId = id)),
+                const SizedBox(height: 16),
+                WalletPicker(
+                    label: _isIncome ? 'Masuk ke' : 'Dibayar dari',
+                    selected: _assetId,
+                    kept: _old?.asset,
+                    onChanged: _chooseWallet),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  icon:
+                      const Icon(PhosphorIconsRegular.calendarBlank, size: 18),
+                  label: Text(longDate(_date)),
+                  onPressed: () async {
+                    final picked =
+                        await pickDate(context, 'Tanggal transaksi', _date);
+                    if (picked != null) setState(() => _date = picked);
+                  },
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _title,
+                  maxLength: 100,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                      labelText: 'Judul (opsional)', counterText: ''),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _note,
+                  maxLength: 500,
+                  maxLines: 3,
+                  minLines: 1,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                      labelText: 'Catatan (opsional)', counterText: ''),
+                ),
+                const SizedBox(height: 14),
+                _photoField(),
+                const SizedBox(height: 18),
+                BusyButton('Simpan', onPressed: _save),
+              ],
+            ),
           ),
         ),
       ),
@@ -265,14 +307,14 @@ class _PhotoField extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
           color: colors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(24)),
+          borderRadius: BorderRadius.circular(18)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               PhosphorIcon(PhosphorIconsDuotone.receipt,
-                  size: 22, color: colors.primary),
+                  size: 19, color: colors.primary),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(isIncome ? 'Foto bukti' : 'Foto struk',
@@ -293,14 +335,14 @@ class _PhotoField extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                     onPressed: () => onPick(ImageSource.camera),
-                    icon: const Icon(PhosphorIconsRegular.camera, size: 20),
+                    icon: const Icon(PhosphorIconsRegular.camera, size: 18),
                     label: const Text('Kamera')),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton.icon(
                     onPressed: () => onPick(ImageSource.gallery),
-                    icon: const Icon(PhosphorIconsRegular.image, size: 20),
+                    icon: const Icon(PhosphorIconsRegular.image, size: 18),
                     label: const Text('Galeri')),
               ),
             ],

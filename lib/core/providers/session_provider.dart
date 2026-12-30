@@ -95,14 +95,19 @@ class SessionNotifier extends Notifier<Session> {
   Future<void> verifyEmailCode(String email, String code) async =>
       _accept(await _api.auth('otp/verify', {'email': email, 'code': code}));
 
+  Future<void> resetPassword(
+          String email, String code, String password) async =>
+      _accept(await _api.auth('password/reset',
+          {'email': email, 'code': code, 'password': password}));
+
   Future<void> verifySecondFactor(String code) async => _accept(await _api
       .auth('2fa/verify', {'mfaToken': state.mfaToken, 'code': code}));
 
   Future<void> loginWithGoogle() async {
     final token = await ref.read(socialProvider).googleIdToken();
     if (token != null) {
-      await _accept(await _api
-          .auth(kIsWeb ? 'firebase' : 'google', {'idToken': token}));
+      await _accept(
+          await _api.auth(kIsWeb ? 'firebase' : 'google', {'idToken': token}));
     }
   }
 

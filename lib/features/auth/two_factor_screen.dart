@@ -38,7 +38,7 @@ class _TwoFactorScreenState extends ConsumerState<TwoFactorScreen> {
           decoration: const InputDecoration(labelText: 'Kode'),
           onSubmitted: (_) => _verify(),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         BusyButton('Verifikasi', onPressed: _verify),
         TextButton(
           onPressed: ref.read(sessionProvider.notifier).cancelSecondFactor,

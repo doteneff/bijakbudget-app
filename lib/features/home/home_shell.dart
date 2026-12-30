@@ -40,7 +40,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final shell = widget.shell;
     return Scaffold(
       extendBody: true,
-      body: shell,
+      body: Ambient(child: shell),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Row(
@@ -58,10 +58,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               child: Tooltip(
                 message: 'Catat transaksi',
                 child: Aura(
-                  radius: 32,
+                  radius: 28,
                   child: Builder(
                     builder: (button) => SizedBox.square(
-                      dimension: 64,
+                      dimension: 56,
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         // From Home the new entry falls on the day being viewed.
@@ -72,7 +72,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                                     ? ref.read(selectedDateProvider)
                                     : null)),
                         child: Icon(PhosphorIconsRegular.plus,
-                            size: 30, color: colors.auraInk),
+                            size: 24, color: colors.auraInk),
                       ),
                     ),
                   ),
@@ -87,7 +87,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 }
 
 class _Dock extends StatelessWidget {
-  static const _size = 64.0, _inset = 6.0, _fold = 34.0;
+  static const _size = 56.0, _inset = 5.0, _fold = 32.0;
   final int index;
   final bool open;
   final ValueChanged<bool> onOpen;
@@ -114,9 +114,19 @@ class _Dock extends StatelessWidget {
                 index: index,
                 count: _tabs.length,
                 child: Center(
-                  child: CircleAvatar(
-                      radius: min(23, cell / 2),
-                      backgroundColor: colors.primary),
+                  // A lens in the glass, not a solid button.
+                  child: Container(
+                    width: min(52, cell),
+                    height: 40,
+                    decoration: ShapeDecoration(
+                        shape: StadiumBorder(
+                            side: BorderSide(
+                                color: Colors.white.withValues(
+                                    alpha: colors.brightness == Brightness.light
+                                        ? 0.8
+                                        : 0.16))),
+                        color: colors.onSurface.withValues(alpha: 0.12)),
+                  ),
                 ),
               ),
             ),
@@ -212,13 +222,13 @@ class _Tab extends StatelessWidget {
           radius: 30,
           onTap: onTap,
           child: SizedBox(
-            height: 64,
+            height: 56,
             child: AnimatedSwitcher(
               duration: motion(context, 240),
               child: Icon(selected ? selectedIcon : icon,
                   key: ValueKey(selected),
-                  size: 23,
-                  color: selected ? colors.onPrimary : colors.onSurface),
+                  size: 21,
+                  color: selected ? colors.onSurface : colors.onSurfaceVariant),
             ),
           ),
         ),

@@ -49,7 +49,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
-      GoRoute(path: '/email-code', builder: (_, __) => const EmailCodeScreen()),
+      GoRoute(
+          path: '/email-code',
+          builder: (_, state) => EmailCodeScreen(
+              email: state.extra is String ? state.extra! as String : '')),
       GoRoute(path: '/two-factor', builder: (_, __) => const TwoFactorScreen()),
       StatefulShellRoute(
         navigatorContainerBuilder: (_, shell, children) =>

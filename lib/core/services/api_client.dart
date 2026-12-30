@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import '../format.dart';
 import '../models/models.dart';
 
 /// A request that failed, with a message that can be shown to the user.
@@ -144,6 +145,23 @@ class ApiClient {
 
   Future<List<Asset>> assets(String scope) =>
       _list('/assets', {'scope': scope}, Asset.fromJson);
+
+  Future<List<Bill>> bills(String scope) =>
+      _list('/bills', {'scope': scope}, Bill.fromJson);
+
+  /// Records [bill] as an expense. Fails with 409 if this due date was already paid.
+  Future<void> payBill(String scope, Bill bill,
+          {required double amount,
+          required DateTime date,
+          required String? assetId}) =>
+      _send('POST', '/bills/${bill.id}/pay', query: {
+        'scope': scope
+      }, body: {
+        'dueDate': apiDate(bill.nextDue),
+        'amount': amount,
+        'date': apiDate(date),
+        'assetId': assetId,
+      });
 
   /// Creates when [id] is null, otherwise updates. [kind] is the collection name.
   /// Returns the id of the saved item.

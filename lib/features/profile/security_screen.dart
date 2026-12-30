@@ -85,7 +85,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
 }
 
 const _inset = EdgeInsets.symmetric(horizontal: 16, vertical: 10);
-const _title = TextStyle(fontSize: 15, fontWeight: FontWeight.w700);
+const _title = TextStyle(fontSize: 14, fontWeight: FontWeight.w700);
 
 class _Icon extends StatelessWidget {
   final IconData icon;
@@ -101,7 +101,7 @@ class _Icon extends StatelessWidget {
       radius: 23,
       backgroundColor: Color.alphaBlend(
           color.withValues(alpha: 0.16), colors.surfaceContainerLow),
-      child: PhosphorIcon(icon, size: 22, color: color),
+      child: PhosphorIcon(icon, size: 19, color: color),
     );
   }
 }
@@ -162,7 +162,7 @@ class _PasswordSheetState extends ConsumerState<_PasswordSheet> {
               validator: (v) =>
                   (v?.length ?? 0) < 8 ? 'Minimal 8 karakter' : null,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             BusyButton('Simpan', onPressed: _save),
           ],
         ),

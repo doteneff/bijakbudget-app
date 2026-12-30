@@ -70,10 +70,10 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
               children: [
                 PhosphorIcon(PhosphorIconsDuotone.usersThree,
                     size: 30, color: Colors.white),
-                SizedBox(height: 36),
+                SizedBox(height: 24),
                 Text('Satu buku untuk serumah',
                     style: TextStyle(
-                        fontSize: 24,
+                        fontSize: 19,
                         height: 1.2,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.8)),
@@ -83,7 +83,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 18),
           const Text('Gabung dengan kode undangan',
               style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
@@ -131,7 +131,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
                 children: [
                   Text(family.name,
                       style: const TextStyle(
-                          fontSize: 24,
+                          fontSize: 19,
                           height: 1.2,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.8)),
@@ -145,7 +145,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
                           alignment: Alignment.centerLeft,
                           child: Text(family.inviteCode,
                               style: const TextStyle(
-                                  fontSize: 32,
+                                  fontSize: 26,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 4)),
                         ),
@@ -157,7 +157,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
                             minimumSize: const Size.square(48),
                             backgroundColor: Colors.white,
                             foregroundColor: const Color(0xFF17121F)),
-                        icon: const Icon(PhosphorIconsRegular.copy, size: 20),
+                        icon: const Icon(PhosphorIconsRegular.copy, size: 18),
                         onPressed: () async {
                           await Clipboard.setData(
                               ClipboardData(text: family.inviteCode));

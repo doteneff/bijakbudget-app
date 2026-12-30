@@ -51,10 +51,15 @@ class _BudgetSheetState extends ConsumerState<BudgetSheet> {
           Text(
               'Anggaran ${family ? 'keluarga ' : ''}${monthName(widget.month)}',
               style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 16),
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 14),
           AmountField(_amount, label: 'Anggaran awal', autofocus: true),
-          const SizedBox(height: 16),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(
+                'Dipakai juga untuk bulan berikutnya sampai kamu mengubahnya.'),
+          ),
+          const SizedBox(height: 14),
           BusyButton('Simpan', onPressed: _save),
         ],
       ),

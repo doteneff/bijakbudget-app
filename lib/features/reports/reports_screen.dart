@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' 
+import 'package:flutter/foundation.dart'
     show TargetPlatform, Uint8List, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -129,8 +129,8 @@ class _ReportBody extends StatelessWidget {
                   Text(r.net < 0
                       ? 'Selisih, lebih banyak keluar'
                       : 'Selisih, lebih banyak masuk'),
-                  Money(r.net.abs(), size: 44, color: Colors.white),
-                  const SizedBox(height: 18),
+                  Money(r.net.abs(), size: 34, color: Colors.white),
+                  const SizedBox(height: 14),
                   FilledButton.icon(
                     onPressed: () => openSheet<void>(context, _ExportSheet(r)),
                     style: FilledButton.styleFrom(
@@ -173,14 +173,14 @@ class _ReportBody extends StatelessWidget {
                       ? 'Pengeluaran tetap'
                       : 'Pengeluaran ${change > 0 ? 'naik' : 'turun'} ${percent(change.abs())}',
                   style: const TextStyle(
-                      fontSize: 17,
+                      fontSize: 15.5,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.4),
                 ),
                 Text('dibanding ${r.comparedTo}',
                     style: TextStyle(
                         fontSize: 13, color: colors.onSurfaceVariant)),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
               ],
               _Bars(r.buckets),
               const SizedBox(height: 14),
@@ -380,7 +380,7 @@ class _Categories extends StatelessWidget {
                         Text(c.name,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w600)),
+                                fontSize: 14, fontWeight: FontWeight.w600)),
                         const SizedBox(height: 2),
                         Text(rupiah(c.amount),
                             style: TextStyle(
@@ -392,7 +392,7 @@ class _Categories extends StatelessWidget {
                   ),
                   Text(percent(total == 0 ? 0 : c.amount / total),
                       style: const TextStyle(
-                          fontSize: 17,
+                          fontSize: 15.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.4,
                           fontFeatures: tabular)),
@@ -481,14 +481,14 @@ class _ExportSheet extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Ekspor ${report.period.label}',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         const Text(
             'PDF berisi ringkasan, grafik, kategori, dan semua transaksi. CSV berisi daftar transaksi untuk Excel atau Google Sheets.'),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         BusyButton(
           'Ekspor PDF',
-          icon: const Icon(PhosphorIconsRegular.filePdf, size: 20),
+          icon: const Icon(PhosphorIconsRegular.filePdf, size: 18),
           onPressed: () => export(
               'pdf',
               'application/pdf',
@@ -502,7 +502,7 @@ class _ExportSheet extends ConsumerWidget {
         BusyButton(
           'Ekspor CSV',
           outlined: true,
-          icon: const Icon(PhosphorIconsRegular.fileCsv, size: 20),
+          icon: const Icon(PhosphorIconsRegular.fileCsv, size: 18),
           onPressed: () =>
               export('csv', 'text/csv', () async => reportCsv(report)),
         ),

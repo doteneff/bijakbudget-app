@@ -72,6 +72,9 @@ class Txn {
   final DateTime date;
   final Category? category;
 
+  /// The wallet it was paid from or received in, also when that is since deleted.
+  final Asset? asset;
+
   Txn.fromJson(Json j)
       : id = j['id'] as String,
         title = j['title'] as String,
@@ -85,7 +88,63 @@ class Txn {
         date = DateTime.parse(j['date'] as String),
         category = j['category'] == null
             ? null
+            : Category.fromJson(j['category'] as Json),
+        asset = j['asset'] == null ? null : Asset.fromJson(j['asset'] as Json);
+}
+
+const billFrequencies = {
+  'weekly': 'Mingguan',
+  'monthly': 'Bulanan',
+  'yearly': 'Tahunan',
+};
+
+class Bill {
+  final String id, name, categoryId, frequency;
+  final String? assetId;
+  final double amount;
+  final DateTime nextDue;
+
+  /// The due date after [nextDue], or null when that one is the last installment.
+  final DateTime? followingDue;
+  final int? paymentsLeft;
+  final Category? category;
+
+  Bill.fromJson(Json j)
+      : id = j['id'] as String,
+        name = j['name'] as String,
+        categoryId = j['categoryId'] as String,
+        frequency = j['frequency'] as String,
+        assetId = j['assetId'] as String?,
+        amount = _money(j['amount']),
+        nextDue = DateTime.parse(j['nextDue'] as String),
+        followingDue = j['followingDue'] == null
+            ? null
+            : DateTime.parse(j['followingDue'] as String),
+        paymentsLeft = (j['paymentsLeft'] as num?)?.toInt(),
+        category = j['category'] == null
+            ? null
             : Category.fromJson(j['category'] as Json);
+
+  /// Negative when overdue.
+  int daysUntilDue(DateTime today) =>
+      DateTime.utc(nextDue.year, nextDue.month, nextDue.day)
+          .difference(DateTime.utc(today.year, today.month, today.day))
+          .inDays;
+
+  /// Everything to pay up to and including [end], overdue payments included.
+  double dueBy(DateTime end) {
+    final due = DateTime(nextDue.year, nextDue.month, nextDue.day);
+    if (due.isAfter(end)) return 0;
+    var months = (end.year - due.year) * 12 + end.month - due.month;
+    if (end.day < due.day) months--;
+    final times = switch (frequency) {
+      'weekly' => -daysUntilDue(end) ~/ 7 + 1,
+      'yearly' => months ~/ 12 + 1,
+      _ => months + 1,
+    };
+    final left = paymentsLeft;
+    return amount * (left != null && left < times ? left : times);
+  }
 }
 
 class CategorySpending {
@@ -100,6 +159,9 @@ class CategorySpending {
 class Summary {
   final DateTime date;
   final double? budget, leftAtDate, monthLeft;
+
+  /// The month the budget was entered for. An earlier one was carried over.
+  final String? budgetMonth;
   final double daySpent, dayIncome, spentToDate, monthSpent, monthIncome;
   final List<CategorySpending> categories;
   final List<Txn> transactions;
@@ -107,6 +169,7 @@ class Summary {
   Summary.fromJson(Json j)
       : date = DateTime.parse(j['date'] as String),
         budget = _optionalMoney(j['budget']),
+        budgetMonth = j['budgetMonth'] as String?,
         leftAtDate = _optionalMoney(j['leftAtDate']),
         monthLeft = _optionalMoney(j['monthLeft']),
         daySpent = _money(j['daySpent']),
@@ -122,6 +185,10 @@ class Summary {
             .toList();
 
   String get month => apiMonth(date);
+
+  DateTime? get carriedFrom => budgetMonth == null || budgetMonth == month
+      ? null
+      : DateTime.parse('$budgetMonth-01');
 }
 
 const assetTypes = {
@@ -133,6 +200,9 @@ const assetTypes = {
   'vehicle': 'Kendaraan',
   'other': 'Lainnya',
 };
+
+/// The assets money is paid from. Their balance follows the transactions.
+const walletTypes = {'cash', 'bank', 'ewallet'};
 
 class Asset {
   final String id, name, type;

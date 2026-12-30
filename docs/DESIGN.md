@@ -22,14 +22,22 @@ Built with the `anti-ui-slop` skill.
   count, and old data stays until new data arrives. It is off when the device reduces motion.
 - The calendar shades a day by its spending; tapping it filters the list to that day.
 - `InkCard` heads the secondary screens and `TintCard` holds their choices.
-- `Glass` is only for what floats above moving content: the dock, tab headers and sheets.
+- `Glass` is only for what floats above other content: the dock, tab headers while scrolling, sheets,
+  the calendar and questions. Fields and buttons on it are panes too (`OnGlass`). Tabs sit on
+  `Ambient`, a faint wash of the brand colours, so the glass has something to bend.
+- Compact scale: body 13.5 to 15, page titles 19, one large amount per page (34 to 38), fields and
+  buttons 48 to 50 high, corners 14 to 20. Weight and space set the order, not size.
+- The + button records everything: expense, income or bill. A wide window keeps the phone width.
 - The dock folds and unfolds only when tapped, never by scrolling.
 - Tapping a transaction shows it, with its whole note and photo. Editing or deleting is a second tap.
 - Day and night switch from every tab header.
 - Icons are Phosphor (MIT): regular for actions, fill for the selected tab, duotone for categories.
 - A tab header holds three things: avatar, title and the day/night button. The open book is a line
   under the title; tapping it changes to the other book. Date bars have no box of their own.
-- One of a few kinds is picked from icon tiles in the form (categories, asset kinds), never a dropdown.
+- One of a few kinds is picked from icon tiles in the form (categories, asset kinds, wallets), never a dropdown.
+- Home lists only bills that are overdue or due within 7 days; "Tagihan" has them all, grouped by urgency.
+  Paying always goes through the sheet, because the amount often differs. Only "terlambat" is red.
+- When an amount was not entered this month (a carried-over budget), the card says where it came from.
 - Sign-in screens open with the gradient across the top edge and a one-line headline. Only login shows
   the budget arch: spending categories in mirrored shares around the app's name, opening once. Password rules tick while typing.
 - The profile photo is changed by tapping it.

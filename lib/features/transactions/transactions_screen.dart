@@ -96,8 +96,8 @@ class _MonthState extends ConsumerState<_Month> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Keluar di ${monthName(widget.month)}'),
-                  Money(total(false), size: 42, color: Colors.white),
-                  const SizedBox(height: 16),
+                  Money(total(false), size: 34, color: Colors.white),
+                  const SizedBox(height: 14),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     _Tag(PhosphorIconsRegular.arrowDownLeft,
                         'Masuk ${rupiah(total(true))}'),
@@ -211,7 +211,7 @@ class _DayGroup extends StatelessWidget {
                       FittedBox(
                         child: Text('${date.day}',
                             style: const TextStyle(
-                                fontSize: 26,
+                                fontSize: 21,
                                 height: 1.1,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: -1)),

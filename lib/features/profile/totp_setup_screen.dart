@@ -77,7 +77,7 @@ class _TotpSetupScreenState extends ConsumerState<TotpSetupScreen> {
             children: [
               const Text(
                   '1. Pindai kode QR ini dengan Google Authenticator, Microsoft Authenticator, atau aplikasi sejenis.'),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               Center(
                 child: QrImageView(
                     data: url,
@@ -108,7 +108,7 @@ class _TotpSetupScreenState extends ConsumerState<TotpSetupScreen> {
                     icon: const Icon(PhosphorIconsRegular.copy),
                     onPressed: () => _copy(secret, 'Kunci disalin')),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               const Text('2. Masukkan 6 angka yang muncul.'),
               const SizedBox(height: 8),
               TextField(
@@ -120,7 +120,7 @@ class _TotpSetupScreenState extends ConsumerState<TotpSetupScreen> {
                 ],
                 decoration: const InputDecoration(labelText: 'Kode'),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               BusyButton('Aktifkan', onPressed: _enable),
             ],
           );
@@ -131,15 +131,15 @@ class _TotpSetupScreenState extends ConsumerState<TotpSetupScreen> {
         padding: const EdgeInsets.all(20),
         children: [
           const Text('Verifikasi dua langkah aktif.',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           const Text(
               'Simpan kode pemulihan ini. Masing-masing bisa dipakai sekali jika ponsel kamu hilang, dan tidak akan ditampilkan lagi.'),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           SelectableText(codes.join('\n'),
               style: const TextStyle(
-                  fontFamily: 'monospace', fontSize: 18, height: 1.8)),
-          const SizedBox(height: 16),
+                  fontFamily: 'monospace', fontSize: 16, height: 1.8)),
+          const SizedBox(height: 14),
           BusyButton('Salin semua',
               outlined: true,
               onPressed: () => _copy(codes.join('\n'), 'Kode disalin')),
@@ -186,13 +186,13 @@ class _TotpDisableScreenState extends ConsumerState<TotpDisableScreen> {
           children: [
             const Text(
                 'Untuk mematikan, masukkan kode dari authenticator atau kode pemulihan.'),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             TextField(
               controller: _code,
               autocorrect: false,
               decoration: const InputDecoration(labelText: 'Kode'),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             BusyButton('Matikan verifikasi dua langkah', onPressed: _disable),
           ],
         ),

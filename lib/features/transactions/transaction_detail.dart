@@ -19,7 +19,8 @@ class TransactionDetail extends ConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final sure = await confirm(context,
         title: 'Hapus transaksi?',
-        message: '${txn.title}, ${rupiah(txn.amount)}',
+        message: '${txn.title}, ${rupiah(txn.amount)}.'
+            '${txn.asset == null ? '' : ' Saldo ${txn.asset!.name} ikut dikembalikan.'}',
         action: 'Hapus');
     if (!sure || !context.mounted) return;
     final ok = await attempt(
@@ -41,7 +42,7 @@ class TransactionDetail extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(vertical: 9),
           child: Row(
             children: [
-              PhosphorIcon(icon, size: 20, color: colors.onSurfaceVariant),
+              PhosphorIcon(icon, size: 18, color: colors.onSurfaceVariant),
               const SizedBox(width: 12),
               Text(label, style: TextStyle(color: colors.onSurfaceVariant)),
               const SizedBox(width: 16),
@@ -63,7 +64,7 @@ class TransactionDetail extends ConsumerWidget {
             Expanded(
               child: Text(txn.title,
                   style: const TextStyle(
-                      fontSize: 20,
+                      fontSize: 17,
                       height: 1.25,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.5)),
@@ -74,10 +75,13 @@ class TransactionDetail extends ConsumerWidget {
         Text(txn.isIncome ? 'Pemasukan' : 'Pengeluaran',
             style: TextStyle(color: colors.onSurfaceVariant)),
         Money(txn.amount,
-            size: 44, color: txn.isIncome ? colors.income : colors.onSurface),
+            size: 34, color: txn.isIncome ? colors.income : colors.onSurface),
         const SizedBox(height: 10),
         fact(PhosphorIconsRegular.tag, 'Kategori',
             txn.category?.name ?? 'Tanpa kategori'),
+        if (txn.asset != null)
+          fact(PhosphorIconsRegular.wallet,
+              txn.isIncome ? 'Masuk ke' : 'Dibayar dari', txn.asset!.name),
         fact(PhosphorIconsRegular.calendarBlank, 'Tanggal', longDate(txn.date)),
         if (txn.memberName != null)
           fact(PhosphorIconsRegular.user, 'Dicatat oleh', txn.memberName!),
@@ -87,7 +91,7 @@ class TransactionDetail extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
           decoration: BoxDecoration(
               color: colors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(24)),
+              borderRadius: BorderRadius.circular(18)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -97,7 +101,7 @@ class TransactionDetail extends ConsumerWidget {
               const SizedBox(height: 4),
               SelectableText(note.isEmpty ? 'Tidak ada catatan' : note,
                   style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       height: 1.45,
                       color: note.isEmpty ? colors.onSurfaceVariant : null)),
             ],
@@ -119,14 +123,14 @@ class TransactionDetail extends ConsumerWidget {
                 ),
           ),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         Row(
           children: [
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(foregroundColor: colors.error),
                 onPressed: () => _delete(context, ref),
-                icon: const Icon(PhosphorIconsRegular.trash, size: 20),
+                icon: const Icon(PhosphorIconsRegular.trash, size: 18),
                 label: const Text('Hapus'),
               ),
             ),
@@ -139,7 +143,7 @@ class TransactionDetail extends ConsumerWidget {
                   root.push(MaterialPageRoute<void>(
                       builder: (_) => TransactionFormScreen(existing: txn)));
                 },
-                icon: const Icon(PhosphorIconsRegular.pencilSimple, size: 20),
+                icon: const Icon(PhosphorIconsRegular.pencilSimple, size: 18),
                 label: const Text('Ubah'),
               ),
             ),
@@ -163,7 +167,7 @@ class ReceiptPhoto extends StatelessWidget {
       child: Material(
         clipBehavior: Clip.antiAlias,
         color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(18),
         child: Ink.image(
           image: MemoryImage(bytes),
           fit: BoxFit.cover,

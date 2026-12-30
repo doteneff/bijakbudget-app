@@ -91,6 +91,8 @@ class FakeServer implements HttpClientAdapter {
   final requests = <RequestOptions>[];
   final overrides = <String, (int, Object)>{};
   double? budget = 5000000;
+  String? budgetMonth;
+  List<Map<String, dynamic>> bills = [];
 
   @override
   Future<ResponseBody> fetch(RequestOptions options,
@@ -128,6 +130,7 @@ class FakeServer implements HttpClientAdapter {
         return {
           'date': date,
           'budget': budget,
+          'budgetMonth': budgetMonth,
           'daySpent': 50000,
           'dayIncome': 0,
           'spentToDate': 1465000,
@@ -141,6 +144,8 @@ class FakeServer implements HttpClientAdapter {
           ],
           'transactions': entries,
         };
+      case 'GET /bills':
+        return bills;
       case 'GET /assets':
         return [
           {

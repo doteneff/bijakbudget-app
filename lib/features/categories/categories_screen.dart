@@ -160,7 +160,7 @@ class _CategorySheetState extends ConsumerState<_CategorySheet> {
             AmountField(_limit,
                 label: 'Batas bulanan (opsional)', required: false),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           BusyButton('Simpan', onPressed: _save),
           if (!isNew)
             Center(
@@ -206,7 +206,7 @@ class _IconChoice extends StatelessWidget {
                 color: selected ? hue : hue.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(selected ? 16 : 24)),
             child: PhosphorIcon(icon,
-                size: 22, color: selected ? colors.surfaceContainerLow : hue),
+                size: 19, color: selected ? colors.surfaceContainerLow : hue),
           ),
         ),
       ),
