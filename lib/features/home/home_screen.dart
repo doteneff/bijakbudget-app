@@ -130,7 +130,7 @@ class _Day extends ConsumerWidget {
           child: Morph(
             id: summary.date,
             child: summary.transactions.isEmpty
-                ? const EmptyState('Belum ada catatan pada tanggal ini.')
+                ? const EmptyState('Belum ada transaksi pada tanggal ini.')
                 : Panel(
                     child: Column(
                       children: [

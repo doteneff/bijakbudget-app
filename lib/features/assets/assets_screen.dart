@@ -415,7 +415,6 @@ class _AssetSheetState extends ConsumerState<_AssetSheet> {
         children: [
           TextFormField(
             controller: _name,
-            autofocus: widget.asset == null,
             maxLength: 60,
             decoration:
                 const InputDecoration(labelText: 'Nama aset', counterText: ''),
@@ -423,16 +422,15 @@ class _AssetSheetState extends ConsumerState<_AssetSheet> {
                 (v?.trim().isEmpty ?? true) ? 'Isi namanya' : null,
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _type,
-            decoration: const InputDecoration(labelText: 'Jenis'),
-            items: [
-              for (final t in assetTypes.entries)
-                DropdownMenuItem(value: t.key, child: Text(t.value)),
-            ],
-            onChanged: (v) => _type = v ?? _type,
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
+          ChoiceGrid([
+            for (final t in assetTypes.entries)
+              ChoiceTile(_look(t.key).$1, t.value,
+                  hue: assetHue(_look(t.key).$2),
+                  selected: _type == t.key,
+                  onTap: () => setState(() => _type = t.key)),
+          ]),
+          const SizedBox(height: 16),
           AmountField(_value, label: 'Nilai saat ini', required: false),
           const SizedBox(height: 12),
           TextFormField(

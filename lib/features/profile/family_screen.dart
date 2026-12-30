@@ -79,7 +79,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
                         letterSpacing: -0.8)),
                 SizedBox(height: 6),
                 Text(
-                    'Keluarga punya buku anggaran bersama. Catatan pribadi kamu tetap hanya terlihat oleh kamu.'),
+                    'Keluarga punya buku anggaran bersama. Transaksi pribadi kamu tetap hanya terlihat oleh kamu.'),
               ],
             ),
           ),
@@ -218,7 +218,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
             final sure = await confirm(context,
                 title: 'Keluar dari keluarga?',
                 message:
-                    'Catatan di buku keluarga tetap tersimpan, tetapi kamu tidak bisa melihatnya lagi.',
+                    'Transaksi di buku keluarga tetap tersimpan, tetapi kamu tidak bisa melihatnya lagi.',
                 action: 'Keluar');
             if (sure) await _change(api.leaveFamily);
           },

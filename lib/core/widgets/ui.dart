@@ -601,6 +601,29 @@ Future<void> openScreen(BuildContext context, Widget screen) =>
     Navigator.of(context, rootNavigator: true)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
 
+/// A photo on black that can be pinched to zoom.
+Future<void> openPhoto(
+        BuildContext context, String title, ImageProvider image) =>
+    openScreen(
+        context,
+        Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(
+              backgroundColor: Colors.black,
+              foregroundColor: Colors.white,
+              title: Text(title, style: const TextStyle(color: Colors.white))),
+          body: InteractiveViewer(
+            maxScale: 6,
+            child: SizedBox.expand(
+                child: Image(
+                    image: image,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Center(
+                        child: Text('Foto tidak bisa dimuat.',
+                            style: TextStyle(color: Colors.white))))),
+          ),
+        ));
+
 Future<T?> openSheet<T>(BuildContext context, Widget child) =>
     showModalBottomSheet<T>(
       context: context,
@@ -896,8 +919,7 @@ class ArrowPicker extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Material(
-          color: Theme.of(context).colorScheme.surfaceContainerLow,
-          shape: const StadiumBorder(),
+          type: MaterialType.transparency,
           child: Row(
             children: [
               IconButton(
@@ -1004,6 +1026,9 @@ class BookSwitch extends ConsumerWidget {
   }
 }
 
+ImageProvider avatarImage(String url) =>
+    NetworkImage('${ApiClient.baseUrl}$url');
+
 class Avatar extends StatelessWidget {
   final String name;
   final String? url;
@@ -1024,8 +1049,9 @@ class Avatar extends StatelessWidget {
     return CircleAvatar(
       radius: radius,
       backgroundColor: colors.secondaryContainer,
-      foregroundImage:
-          url == null ? null : NetworkImage('${ApiClient.baseUrl}$url'),
+      foregroundImage: url == null ? null : avatarImage(url!),
+      // The initials stay visible when the photo cannot be loaded.
+      onForegroundImageError: url == null ? null : (_, __) {},
       child: Text(initials,
           style: TextStyle(
               color: colors.onSecondaryContainer,
@@ -1110,6 +1136,85 @@ class TransactionTile extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Four tiles in a row, for picking one of a few kinds.
+class ChoiceGrid extends StatelessWidget {
+  final List<Widget> children;
+
+  const ChoiceGrid(this.children, {super.key});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) => SizedBox(
+          width: box.maxWidth,
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final child in children)
+                SizedBox(width: (box.maxWidth - 24) / 4 - 0.01, child: child),
+            ],
+          ),
+        ),
+      );
+}
+
+class ChoiceTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color hue;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const ChoiceTile(this.icon, this.label,
+      {super.key,
+      required this.hue,
+      required this.selected,
+      required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Pressable(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Column(
+            children: [
+              AnimatedContainer(
+                duration: motion(context, 320),
+                curve: glide,
+                height: 64,
+                decoration: BoxDecoration(
+                    color: selected
+                        ? hue
+                        : Color.alphaBlend(hue.withValues(alpha: 0.14),
+                            colors.surfaceContainerLow),
+                    borderRadius: BorderRadius.circular(selected ? 32 : 22)),
+                alignment: Alignment.center,
+                child: PhosphorIcon(icon,
+                    color: selected ? colors.surfaceContainerLow : hue),
+              ),
+              const SizedBox(height: 6),
+              Text(label,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 12,
+                      height: 1.25,
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500)),
+            ],
+          ),
         ),
       ),
     );

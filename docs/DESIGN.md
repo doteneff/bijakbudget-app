@@ -27,6 +27,12 @@ Built with the `anti-ui-slop` skill.
 - Tapping a transaction shows it, with its whole note and photo. Editing or deleting is a second tap.
 - Day and night switch from every tab header.
 - Icons are Phosphor (MIT): regular for actions, fill for the selected tab, duotone for categories.
+- A tab header holds three things: avatar, title and the day/night button. The open book is a line
+  under the title; tapping it changes to the other book. Date bars have no box of their own.
+- One of a few kinds is picked from icon tiles in the form (categories, asset kinds), never a dropdown.
+- The profile photo is changed by tapping it.
+- The bundled font has its joined "fi" and "ffi" shapes removed, because they hide the dot of the i.
+- "Transaksi" is an entry; "catatan" is only the note on one.
 - The avatar at the top left opens the account from every tab. A date bar away from the present
   shows a chip that leads back.
 - Assets are cards in a wallet, largest first. The tapped card always rises to the top and the

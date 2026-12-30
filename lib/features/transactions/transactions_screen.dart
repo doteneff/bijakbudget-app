@@ -102,7 +102,7 @@ class _MonthState extends ConsumerState<_Month> {
                     _Tag(PhosphorIconsRegular.arrowDownLeft,
                         'Masuk ${rupiah(total(true))}'),
                     _Tag(PhosphorIconsRegular.receipt,
-                        '${widget.list.length} catatan'),
+                        '${widget.list.length} transaksi'),
                   ]),
                 ],
               ),
@@ -133,7 +133,7 @@ class _MonthState extends ConsumerState<_Month> {
             child: days.isEmpty
                 ? EmptyState(_day == null
                     ? 'Belum ada transaksi di ${monthName(widget.month)}.'
-                    : 'Belum ada catatan pada tanggal ini.')
+                    : 'Belum ada transaksi pada tanggal ini.')
                 : Column(
                     children: [
                       for (final day in days.entries)

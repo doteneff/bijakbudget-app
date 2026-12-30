@@ -169,20 +169,8 @@ class ReceiptPhoto extends StatelessWidget {
           fit: BoxFit.cover,
           onImageError: (_, __) {},
           child: InkWell(
-              onTap: () => openScreen(
-                  context,
-                  Scaffold(
-                    backgroundColor: Colors.black,
-                    appBar: AppBar(
-                        backgroundColor: Colors.black,
-                        foregroundColor: Colors.white,
-                        title: const Text('Foto struk')),
-                    body: InteractiveViewer(
-                      maxScale: 6,
-                      child: SizedBox.expand(
-                          child: Image.memory(bytes, fit: BoxFit.contain)),
-                    ),
-                  ))),
+              onTap: () =>
+                  openPhoto(context, 'Foto struk', MemoryImage(bytes))),
         ),
       ),
     );

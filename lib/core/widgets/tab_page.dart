@@ -16,7 +16,7 @@ class TabPage extends ConsumerWidget {
   /// Stays in the header while the page scrolls.
   final Widget? pinned;
 
-  /// Avatar and book switch. The account page itself needs neither.
+  /// Avatar and book line. The account page itself needs neither.
   final bool controls;
 
   const TabPage(
@@ -62,25 +62,13 @@ class TabPage extends ConsumerWidget {
               ),
             SizedBox(width: controls ? 6 : 4),
             Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(title, style: const TextStyle(fontSize: 21)),
-              ),
+              child: controls ? _TitleAndBook(title) : _title(title),
             ),
           ],
         ),
         actions: [
           const _ThemeSwitch(),
-          if (controls)
-            ConstrainedBox(
-              // Leaves room for the avatar and at least the start of the title.
-              constraints: BoxConstraints(
-                  maxWidth: MediaQuery.sizeOf(context).width - 192),
-              child:
-                  const FittedBox(fit: BoxFit.scaleDown, child: BookSwitch()),
-            ),
-          SizedBox(width: controls ? 16 : 8),
+          const SizedBox(width: 8),
         ],
         bottom: pinned == null
             ? null
@@ -100,6 +88,72 @@ class TabPage extends ConsumerWidget {
           ),
         );
       }),
+    );
+  }
+}
+
+Widget _title(String text) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(text, style: const TextStyle(fontSize: 21)),
+    );
+
+/// The title with the open book under it. Tapping changes to the other book.
+/// People without a family have one book, so they see only the title.
+class _TitleAndBook extends ConsumerWidget {
+  final String title;
+
+  const _TitleAndBook(this.title);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final inFamily =
+        ref.watch(sessionProvider.select((s) => s.user?.familyId != null));
+    if (!inFamily) return _title(title);
+    final family = ref.watch(bookProvider) == Book.family;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Tooltip(
+        message: family ? 'Ganti ke buku pribadi' : 'Ganti ke buku keluarga',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => chooseBook(ref, family ? Book.personal : Book.family),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _title(title),
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: AnimatedSwitcher(
+                    duration: motion(context, 260),
+                    child: Row(
+                      key: ValueKey(family),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(family ? 'Buku keluarga' : 'Buku pribadi',
+                            style: TextStyle(
+                                fontSize: 13,
+                                height: 1.3,
+                                letterSpacing: 0,
+                                fontWeight: FontWeight.w600,
+                                color: muted)),
+                        const SizedBox(width: 4),
+                        Icon(PhosphorIconsRegular.caretUpDown,
+                            size: 14, color: muted),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

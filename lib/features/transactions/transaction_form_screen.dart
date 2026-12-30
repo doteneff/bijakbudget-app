@@ -191,24 +191,13 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                   }
                   return Morph(
                     id: _isIncome,
-                    child: LayoutBuilder(
-                      builder: (context, box) => SizedBox(
-                          width: box.maxWidth,
-                          child: Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final c in options)
-                                SizedBox(
-                                  width: (box.maxWidth - 24) / 4 - 0.01,
-                                  child: _CategoryChoice(c,
-                                      selected: _categoryId == c.id,
-                                      onTap: () =>
-                                          setState(() => _categoryId = c.id)),
-                                ),
-                            ],
-                          )),
-                    ),
+                    child: ChoiceGrid([
+                      for (final c in options)
+                        ChoiceTile(categoryIcon(c.icon), c.name,
+                            hue: colors.category(c.icon),
+                            selected: _categoryId == c.id,
+                            onTap: () => setState(() => _categoryId = c.id)),
+                    ]),
                   );
                 },
               ),
@@ -317,59 +306,6 @@ class _PhotoField extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CategoryChoice extends StatelessWidget {
-  final Category category;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _CategoryChoice(this.category,
-      {required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final hue = colors.category(category.icon);
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Pressable(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Column(
-            children: [
-              AnimatedContainer(
-                duration: motion(context, 320),
-                curve: glide,
-                height: 64,
-                decoration: BoxDecoration(
-                    color: selected
-                        ? hue
-                        : Color.alphaBlend(hue.withValues(alpha: 0.14),
-                            colors.surfaceContainerLow),
-                    borderRadius: BorderRadius.circular(selected ? 32 : 22)),
-                alignment: Alignment.center,
-                child: PhosphorIcon(categoryIcon(category.icon),
-                    color: selected ? colors.surfaceContainerLow : hue),
-              ),
-              const SizedBox(height: 6),
-              Text(category.name,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 12,
-                      height: 1.25,
-                      fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500)),
-            ],
-          ),
-        ),
       ),
     );
   }

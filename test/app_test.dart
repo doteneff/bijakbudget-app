@@ -78,7 +78,7 @@ void main() {
       (tester) async {
     final server = FakeServer();
     await pumpApp(tester, server: server, store: signedIn());
-    await tester.tap(find.text('Keluarga'));
+    await tester.tap(find.byTooltip('Ganti ke buku keluarga'));
     await tester.pumpAndSettle();
     expect(
         server.requests
@@ -115,7 +115,7 @@ void main() {
       expect(find.text(content), findsOneWidget);
     }
     for (final (link, content) in [
-      ('Edit profil', 'Ganti foto'),
+      ('Edit profil', 'Username (opsional)'),
       ('Kategori', 'Pengeluaran'),
       ('Keamanan', 'Kunci biometrik'),
       ('Keluarga', 'Gabung dengan kode undangan'),
@@ -334,6 +334,48 @@ void main() {
     ]);
   });
 
+  testWidgets('the profile photo is changed and removed by tapping it',
+      (tester) async {
+    ImagePickerPlatform.instance = FakePicker();
+    final server = FakeServer()
+      ..overrides['POST /me/avatar'] =
+          (200, {...user, 'avatarUrl': '/uploads/avatars/a.png'})
+      ..overrides['DELETE /me/avatar'] = (200, user);
+    await pumpApp(tester, server: server, store: signedIn());
+    await tester.tap(find.byTooltip('Akun'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit profil'));
+    await tester.pumpAndSettle();
+    Future<void> choose(String label) async {
+      await tester.tap(find.byTooltip('Foto profil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.byTooltip('Foto profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lihat foto'), findsNothing);
+    expect(find.text('Hapus foto'), findsNothing);
+    await tester.tap(find.text('Pilih dari galeri'));
+    await tester.pumpAndSettle();
+    expect(server.requests.any((r) => r.path.endsWith('/me/avatar')), isTrue);
+
+    await choose('Lihat foto');
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    await choose('Hapus foto');
+    expect(server.requests.any((r) => r.method == 'DELETE'), isFalse);
+    await tester.tap(find.text('Hapus'));
+    await tester.pumpAndSettle();
+    expect(server.requests.any((r) => r.method == 'DELETE'), isTrue);
+    await tester.tap(find.byTooltip('Foto profil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hapus foto'), findsNothing);
+  });
+
   testWidgets('the avatar opens the account from any tab', (tester) async {
     await pumpApp(tester, server: FakeServer(), store: signedIn());
     for (final tab in ['Beranda', 'Transaksi', 'Laporan', 'Aset']) {
@@ -345,6 +387,39 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Keamanan'), findsOneWidget, reason: tab);
     }
+  });
+
+  testWidgets('an asset is added with a kind tile',
+      (tester) async {
+    final server = FakeServer()
+      ..overrides['POST /assets'] = (201, {'id': 'new'});
+    await pumpApp(tester, server: server, store: signedIn());
+    await tester.tap(find.byTooltip('Aset'));
+    await tester.pumpAndSettle();
+    await centre(tester, find.text('Tambah aset'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tambah aset'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(field('Nilai saat ini'), '7500000');
+    // The wallet card behind the sheet names its kind too.
+    await tester.tap(find.text('Investasi').last);
+    await tester.pumpAndSettle();
+    await centre(tester, find.text('Simpan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Isi namanya'), findsOneWidget);
+
+    await tester.enterText(field('Nama aset'), 'Emas');
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    final sent = server.requests
+        .lastWhere((r) => r.method == 'POST' && r.path.endsWith('/assets'))
+        .data as Map;
+    expect(sent['type'], 'investment');
+    expect(sent['value'], 7500000);
+    expect(find.text('Total aset'), findsOneWidget);
   });
 
   testWidgets('an open wallet card leads to editing it', (tester) async {
@@ -472,7 +547,7 @@ void main() {
     var server = FakeServer();
     await pumpApp(tester, server: server, store: store);
     expect(scope(server), 'personal');
-    await tester.tap(find.text('Keluarga'));
+    await tester.tap(find.byTooltip('Ganti ke buku keluarga'));
     await tester.pumpAndSettle();
     expect(scope(server), 'family');
     await tester.pumpWidget(const SizedBox());
@@ -486,13 +561,14 @@ void main() {
       (tester) async {
     final server = FakeServer();
     await pumpApp(tester, server: server, store: signedIn());
-    await tester.tap(find.text('Keluarga'));
+    await tester.tap(find.byTooltip('Ganti ke buku keluarga'));
     await tester.pumpAndSettle();
 
     server.overrides['GET /me'] = (200, {...user, 'familyId': null});
     await tester.fling(find.byType(ListView).first, const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
-    expect(find.text('Keluarga'), findsNothing);
+    expect(find.text('Buku pribadi'), findsNothing);
+    expect(find.text('Buku keluarga'), findsNothing);
     expect(
         server.requests
             .lastWhere((r) => r.path.endsWith('/summary'))
