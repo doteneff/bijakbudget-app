@@ -1,67 +1,72 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../features/splash/splash_screen.dart';
+import '../../features/assets/assets_screen.dart';
+import '../../features/auth/email_code_screen.dart';
+import '../../features/auth/gate_screens.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/register_screen.dart';
+import '../../features/auth/two_factor_screen.dart';
+import '../../features/home/home_screen.dart';
 import '../../features/home/home_shell.dart';
-import '../../features/dashboard/dashboard_screen.dart';
-import '../../features/transactions/transactions_screen.dart';
-import '../../features/transactions/add_transaction_screen.dart';
 import '../../features/profile/profile_screen.dart';
+import '../../features/reports/reports_screen.dart';
+import '../../features/transactions/transactions_screen.dart';
+import '../providers/session_provider.dart';
+import '../widgets/motion.dart';
 
-final appRouter = GoRouter(
-  initialLocation: '/splash',
-  routes: [
-    GoRoute(
-      path: '/splash',
-      builder: (context, state) => const SplashScreen(),
-    ),
-    GoRoute(
-      path: '/login',
-      builder: (context, state) => const LoginScreen(),
-    ),
-    GoRoute(
-      path: '/register',
-      builder: (context, state) => const RegisterScreen(),
-    ),
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => HomeShell(navigationShell: shell),
-      branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/dashboard',
-            builder: (context, state) => const DashboardScreen(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/transactions',
-            builder: (context, state) => const TransactionsScreen(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/profile',
-            builder: (context, state) => const ProfileScreen(),
-          ),
-        ]),
-      ],
-    ),
-    GoRoute(
-      path: '/add-transaction',
-      pageBuilder: (context, state) => CustomTransitionPage(
-        child: const AddTransactionScreen(),
-        transitionsBuilder: (context, animation, _, child) => SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 1),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOutCubic,
-          )),
-          child: child,
-        ),
+const _signedOutPaths = {'/login', '/register', '/email-code'};
+
+/// The session status alone decides which part of the app is reachable.
+final routerProvider = Provider<GoRouter>((ref) {
+  final changes = ValueNotifier(0);
+  ref.listen(
+      sessionProvider.select((s) => s.status), (_, __) => changes.value++);
+  ref.onDispose(changes.dispose);
+
+  return GoRouter(
+    initialLocation: '/splash',
+    refreshListenable: changes,
+    redirect: (context, state) {
+      final path = state.matchedLocation;
+      switch (ref.read(sessionProvider).status) {
+        case SessionStatus.loading:
+        case SessionStatus.offline:
+          return path == '/splash' ? null : '/splash';
+        case SessionStatus.signedOut:
+          return _signedOutPaths.contains(path) ? null : '/login';
+        case SessionStatus.secondFactor:
+          return path == '/two-factor' ? null : '/two-factor';
+        case SessionStatus.signedIn:
+          return _signedOutPaths.contains(path) ||
+                  path == '/splash' ||
+                  path == '/two-factor'
+              ? '/home'
+              : null;
+      }
+    },
+    routes: [
+      GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
+      GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
+      GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
+      GoRoute(path: '/email-code', builder: (_, __) => const EmailCodeScreen()),
+      GoRoute(path: '/two-factor', builder: (_, __) => const TwoFactorScreen()),
+      StatefulShellRoute(
+        navigatorContainerBuilder: (_, shell, children) =>
+            TabStage(index: shell.currentIndex, children: children),
+        builder: (_, __, shell) => HomeShell(shell),
+        branches: [
+          for (final (path, screen) in const [
+            ('/home', HomeScreen()),
+            ('/transactions', TransactionsScreen()),
+            ('/reports', ReportsScreen()),
+            ('/assets', AssetsScreen()),
+            ('/account', ProfileScreen()),
+          ])
+            StatefulShellBranch(
+                routes: [GoRoute(path: path, builder: (_, __) => screen)]),
+        ],
       ),
-    ),
-  ],
-);
+    ],
+  );
+});

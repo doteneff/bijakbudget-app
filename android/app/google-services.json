@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "403582980540",
+    "project_id": "bijakbudget-app",
+    "storage_bucket": "bijakbudget-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:403582980540:android:687aea6de40d3b679d5bb9",
+        "android_client_info": {
+          "package_name": "com.bijakbudget.bijak_budget"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "403582980540-ced0ukinp97ct8ljjhs6qbjqnkviohsc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bijakbudget.bijak_budget",
+            "certificate_hash": "ee292ba4c42fc498887778998e2ea3f6d6c67fcb"
+          }
+        },
+        {
+          "client_id": "403582980540-dk2hg74ssg37v2lkln990q0623qss2ho.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC86igbIG9zMSCcL_6NlCVbUUGYnyCJFiw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "403582980540-dk2hg74ssg37v2lkln990q0623qss2ho.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "403582980540-uq8q9cfjen9nsn3bnj6nu4nii94ub8el.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.bijakbudget.bijakBudget"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

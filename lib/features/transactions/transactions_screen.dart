@@ -1,252 +1,352 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
-import '../../core/models/app_transaction.dart';
-import '../../core/providers/transaction_provider.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/widgets/month_selector_widget.dart';
-import '../../core/widgets/transaction_tile_widget.dart';
+import '../../core/format.dart';
+import '../../core/models/models.dart';
+import '../../core/providers/data_providers.dart';
+import '../../core/providers/session_provider.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/tab_page.dart';
+import '../../core/widgets/ui.dart';
+import 'transaction_detail.dart';
 
-class TransactionsScreen extends ConsumerStatefulWidget {
+/// One month of entries: a calendar shaded by spending, then the days themselves.
+class TransactionsScreen extends ConsumerWidget {
   const TransactionsScreen({super.key});
 
   @override
-  ConsumerState<TransactionsScreen> createState() =>
-      _TransactionsScreenState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final month = ref.watch(selectedMonthProvider);
 
-class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabs;
-  int _tab = 0;
+    void shift(int by) => ref.read(selectedMonthProvider.notifier).state =
+        DateTime(month.year, month.month + by);
 
-  @override
-  void initState() {
-    super.initState();
-    _tabs = TabController(length: 3, vsync: this)
-      ..addListener(() {
-        if (!_tabs.indexIsChanging) setState(() => _tab = _tabs.index);
-      });
-  }
+    final now = DateTime.now();
+    final current = month.year == now.year && month.month == now.month;
 
-  @override
-  void dispose() {
-    _tabs.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final allTxns = ref.watch(selectedMonthTransactionsProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.textPrimary : AppColors.textDark;
-    final primary = isDark ? AppColors.primary : AppColors.primaryDark;
-    final cardColor = isDark ? AppColors.darkCard : AppColors.lightCard;
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-
-    final filtered = switch (_tab) {
-      1 => allTxns.where((t) => t.type == TransactionType.income).toList(),
-      2 => allTxns.where((t) => t.type == TransactionType.expense).toList(),
-      _ => allTxns,
-    };
-
-    final groups = _groupByDate(filtered);
-
-    return Scaffold(
-      body: NestedScrollView(
-        headerSliverBuilder: (_, __) => [
-          SliverAppBar(
-            pinned: true,
-            floating: false,
-            backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
-            title: Text('Transaksi',
-                style: TextStyle(
-                    color: textPrimary,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700)),
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(96),
-              child: Column(
-                children: [
-                  const MonthSelectorWidget(),
-                  const Gap(8),
-                  Container(
-                    margin: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: cardColor,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: borderColor),
-                    ),
-                    child: TabBar(
-                      controller: _tabs,
-                      tabs: const [
-                        Tab(text: 'Semua'),
-                        Tab(text: 'Pemasukan'),
-                        Tab(text: 'Pengeluaran'),
-                      ],
-                      labelColor: primary,
-                      unselectedLabelColor: AppColors.textSecondary,
-                      labelStyle: const TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 13),
-                      unselectedLabelStyle: const TextStyle(
-                          fontWeight: FontWeight.w400, fontSize: 13),
-                      indicator: BoxDecoration(
-                        color: primary.withOpacity(0.14),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      indicatorSize: TabBarIndicatorSize.tab,
-                      dividerColor: Colors.transparent,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-        body: filtered.isEmpty
-            ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.receipt_long_outlined,
-                        color: AppColors.textSecondary, size: 56),
-                    const Gap(12),
-                    const Text('Tidak ada transaksi',
-                        style:
-                            TextStyle(color: AppColors.textSecondary)),
-                  ],
-                ),
-              )
-            : ListView.builder(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 100),
-                itemCount: groups.length,
-                itemBuilder: (_, i) => _DateGroup(
-                  group: groups[i],
-                  isDark: isDark,
-                  onDelete: (id) =>
-                      ref.read(transactionProvider.notifier).delete(id),
-                ),
-              ),
+    return TabPage(
+      title: 'Transaksi',
+      pinned: ArrowPicker(
+        label: monthName(month),
+        previousTooltip: 'Bulan sebelumnya',
+        nextTooltip: 'Bulan berikutnya',
+        onPrevious: () => shift(-1),
+        onNext: () => shift(1),
+        resetLabel: 'Bulan ini',
+        onReset: current
+            ? null
+            : () => ref.read(selectedMonthProvider.notifier).state =
+                DateTime(now.year, now.month),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push('/add-transaction'),
-        backgroundColor: isDark ? AppColors.primary : AppColors.primaryDark,
-        child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
-      ),
+      children: [
+        AsyncView(
+          ref.watch(monthTransactionsProvider),
+          onRetry: () => refreshData(ref),
+          builder: (data) => _Month(data.month, data.list),
+        ),
+      ],
     );
   }
+}
 
-  List<_Group> _groupByDate(List<AppTransaction> txns) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final yesterday = today.subtract(const Duration(days: 1));
-    final Map<String, List<AppTransaction>> map = {};
-    final Map<String, DateTime> dates = {};
+class _Month extends ConsumerStatefulWidget {
+  final DateTime month;
+  final List<Txn> list;
 
-    for (final t in txns) {
-      final day = DateTime(t.date.year, t.date.month, t.date.day);
-      final label = day == today
-          ? 'Hari Ini'
-          : day == yesterday
-              ? 'Kemarin'
-              : DateFormat('d MMMM yyyy', 'id_ID').format(t.date);
-      map.putIfAbsent(label, () => []).add(t);
-      dates.putIfAbsent(label, () => day);
-    }
+  const _Month(this.month, this.list);
 
-    return map.entries
-        .map((e) => _Group(label: e.key, txns: e.value, date: dates[e.key]!))
-        .toList()
-      ..sort((a, b) => b.date.compareTo(a.date));
+  @override
+  ConsumerState<_Month> createState() => _MonthState();
+}
+
+class _MonthState extends ConsumerState<_Month> {
+  /// Limits the list to one day. Null shows the whole month.
+  DateTime? _day;
+
+  @override
+  void didUpdateWidget(_Month old) {
+    super.didUpdateWidget(old);
+    if (old.month != widget.month) _day = null;
   }
-}
-
-class _Group {
-  final String label;
-  final List<AppTransaction> txns;
-  final DateTime date;
-  const _Group({required this.label, required this.txns, required this.date});
-}
-
-class _DateGroup extends StatelessWidget {
-  final _Group group;
-  final bool isDark;
-  final void Function(String) onDelete;
-
-  const _DateGroup(
-      {required this.group, required this.isDark, required this.onDelete});
 
   @override
   Widget build(BuildContext context) {
-    final cardColor = isDark ? AppColors.darkCard : AppColors.lightCard;
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final divColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
-    final compact = NumberFormat.compact(locale: 'id_ID');
-
-    final income = group.txns
-        .where((t) => t.type == TransactionType.income)
-        .fold(0.0, (s, t) => s + t.amount);
-    final expense = group.txns
-        .where((t) => t.type == TransactionType.expense)
-        .fold(0.0, (s, t) => s + t.amount);
-    final net = income - expense;
+    final family = ref.watch(bookProvider) == Book.family;
+    final me = ref.watch(sessionProvider.select((s) => s.user?.id));
+    double total(bool income) => widget.list
+        .where((t) => t.isIncome == income)
+        .fold(0.0, (sum, t) => sum + t.amount);
+    final days = <DateTime, List<Txn>>{};
+    for (final t in widget.list) {
+      if (_day == null || t.date == _day) {
+        days.putIfAbsent(t.date, () => []).add(t);
+      }
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            children: [
-              Text(group.label,
-                  style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.2)),
-              const Spacer(),
-              Text(
-                net >= 0
-                    ? '+Rp ${compact.format(net)}'
-                    : '-Rp ${compact.format(net.abs())}',
-                style: TextStyle(
-                    color: net >= 0 ? AppColors.income : AppColors.expense,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor),
-          ),
-          child: Column(
-            children: group.txns.asMap().entries.map((e) {
-              final i = e.key;
-              final txn = e.value;
-              return Column(
+        Reveal(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: InkCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: TransactionTile(
-                        transaction: txn, onDelete: () => onDelete(txn.id)),
-                  ),
-                  if (i < group.txns.length - 1)
-                    Divider(
-                        height: 1, indent: 64, color: divColor),
+                  Text('Keluar di ${monthName(widget.month)}'),
+                  Money(total(false), size: 42, color: Colors.white),
+                  const SizedBox(height: 16),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    _Tag(PhosphorIconsRegular.arrowDownLeft,
+                        'Masuk ${rupiah(total(true))}'),
+                    _Tag(PhosphorIconsRegular.receipt,
+                        '${widget.list.length} transaksi'),
+                  ]),
                 ],
-              );
-            }).toList(),
+              ),
+            ),
           ),
         ),
-        const Gap(18),
+        Reveal(
+          order: 1,
+          child: _Calendar(
+            widget.month,
+            widget.list,
+            selected: _day,
+            onSelect: (d) => setState(() => _day = d == _day ? null : d),
+          ),
+        ),
+        SectionTitle(
+          _day == null ? 'Semua hari' : longDate(_day!),
+          trailing: _day == null
+              ? null
+              : TextButton(
+                  onPressed: () => setState(() => _day = null),
+                  child: const Text('Lihat semua')),
+        ),
+        Reveal(
+          order: 2,
+          child: Morph(
+            id: (widget.month, _day),
+            child: days.isEmpty
+                ? EmptyState(_day == null
+                    ? 'Belum ada transaksi di ${monthName(widget.month)}.'
+                    : 'Belum ada transaksi pada tanggal ini.')
+                : Column(
+                    children: [
+                      for (final day in days.entries)
+                        _DayGroup(
+                          day.key,
+                          [
+                            for (final t in day.value)
+                              TransactionTile(
+                                t,
+                                showAuthor: family && t.memberId != me,
+                                onTap: () => openSheet<void>(
+                                    context, TransactionDetail(t)),
+                              ),
+                          ],
+                        ),
+                    ],
+                  ),
+          ),
+        ),
       ],
+    );
+  }
+}
+
+class _Tag extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _Tag(this.icon, this.text);
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: const ShapeDecoration(
+            shape: StadiumBorder(), color: Color(0x2EFFFFFF)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PhosphorIcon(icon, size: 16, color: Colors.white),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(text,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: tabular)),
+            ),
+          ],
+        ),
+      );
+}
+
+/// The date as a stamp beside that day's entries.
+class _DayGroup extends StatelessWidget {
+  final DateTime date;
+  final List<Widget> tiles;
+
+  const _DayGroup(this.date, this.tiles);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(left: 10, bottom: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              label: longDate(date),
+              child: ExcludeSemantics(
+                child: SizedBox(
+                  width: 50,
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 10),
+                      FittedBox(
+                        child: Text('${date.day}',
+                            style: const TextStyle(
+                                fontSize: 26,
+                                height: 1.1,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -1)),
+                      ),
+                      FittedBox(
+                        child: Text(DateFormat('EEE', 'id_ID').format(date),
+                            style: TextStyle(
+                                fontSize: 13,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Panel(
+                  margin: const EdgeInsets.only(left: 6, right: 16),
+                  child: Column(children: tiles)),
+            ),
+          ],
+        ),
+      );
+}
+
+/// Each day is shaded by how much was spent. Tapping one shows only that day.
+class _Calendar extends StatelessWidget {
+  final DateTime month;
+  final List<Txn> list;
+  final DateTime? selected;
+  final ValueChanged<DateTime> onSelect;
+
+  const _Calendar(this.month, this.list,
+      {required this.selected, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final count = DateTime(month.year, month.month + 1, 0).day;
+    final spent = List.filled(count, 0.0);
+    for (final t in list) {
+      if (!t.isIncome &&
+          t.date.year == month.year &&
+          t.date.month == month.month) {
+        spent[t.date.day - 1] += t.amount;
+      }
+    }
+    final peak = spent.fold(1.0, math.max);
+    final lead = DateTime(month.year, month.month).weekday - 1;
+    final weeks = ((lead + count) / 7).ceil();
+
+    Widget cell(int day) {
+      if (day < 1 || day > count) return const SizedBox.shrink();
+      final date = DateTime(month.year, month.month, day);
+      final value = spent[day - 1];
+      final chosen = date == selected;
+      // The square root keeps small days visible beside one very large day.
+      final fill = chosen
+          ? colors.primary
+          : value == 0
+              ? colors.surfaceContainerHighest.withValues(alpha: 0.55)
+              : Color.lerp(
+                  colors.expenseTile, colors.expense, math.sqrt(value / peak))!;
+      final dark = value > 0 || chosen
+          ? ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
+          : colors.brightness == Brightness.dark;
+      return Semantics(
+        button: true,
+        selected: chosen,
+        label: '${shortDate(date)}, keluar ${rupiah(value)}',
+        child: ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onSelect(date),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: AnimatedContainer(
+                duration: motion(context, 380),
+                curve: glide,
+                margin: EdgeInsets.all(chosen ? 1 : 3),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                    color: fill,
+                    borderRadius: BorderRadius.circular(chosen ? 16 : 24)),
+                child: FittedBox(
+                  child: Text('$day',
+                      style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight:
+                              value > 0 ? FontWeight.w700 : FontWeight.w500,
+                          color: dark ? Colors.white : colors.auraInk)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+      child: Column(
+        children: [
+          ExcludeSemantics(
+            child: Row(
+              children: [
+                for (final d in const ['S', 'S', 'R', 'K', 'J', 'S', 'M'])
+                  Expanded(
+                    child: Text(d,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 12, color: colors.onSurfaceVariant)),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          Morph(
+            id: month,
+            child: Column(
+              children: [
+                for (var w = 0; w < weeks; w++)
+                  Row(
+                    children: [
+                      for (var d = 0; d < 7; d++)
+                        Expanded(child: cell(w * 7 + d - lead + 1)),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
