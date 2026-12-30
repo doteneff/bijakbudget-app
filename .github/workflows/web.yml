@@ -1,0 +1,49 @@
+# Publishes the web app to GitHub Pages. Needs two repository settings:
+#   Pages > Source: GitHub Actions
+#   Secrets and variables > Actions > Variables > API_URL: https://<service>.onrender.com
+name: Web app
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      FLUTTER_VERSION: 3.41.6
+      API_URL: ${{ vars.API_URL }}
+    steps:
+      - name: Check that the API address is set
+        run: |
+          case "$API_URL" in
+            https://*) ;;
+            *) echo "::error::Set the repository variable API_URL to the https address of the API"; exit 1 ;;
+          esac
+      - uses: actions/checkout@v7
+      - name: Install Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test
+      - run: flutter build web --release --base-href "/${GITHUB_REPOSITORY#*/}/" --dart-define=API_URL="${API_URL%/}"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+      - id: deploy
+        uses: actions/deploy-pages@v5

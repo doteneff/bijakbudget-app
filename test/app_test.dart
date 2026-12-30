@@ -1,6 +1,7 @@
 import 'package:bijak_budget/core/widgets/ui.dart';
 import 'package:dio/dio.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:bijak_budget/features/auth/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -368,6 +369,21 @@ void main() {
     expect(find.text('100.000'), findsOneWidget);
   });
 
+  testWidgets('an iPhone browser is told how to install the app',
+      (tester) async {
+    const title = 'Pasang dulu di iPhone';
+    await pumpApp(tester, server: FakeServer(), store: MemoryStore());
+    expect(find.text(title), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+
+    await pumpApp(tester,
+        server: FakeServer(),
+        store: MemoryStore(),
+        overrides: [installHintProvider.overrideWithValue(true)]);
+    expect(find.text(title), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the biometric lock hides data until the check passes',
       (tester) async {
     final device = FakeDeviceAuth();
@@ -445,6 +461,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Kode email'), findsNothing);
     expect(find.byTooltip('Beranda'), findsOneWidget);
+  });
+
+  testWidgets('the last book is remembered after a restart', (tester) async {
+    final store = signedIn();
+    String? scope(FakeServer s) => s.requests
+        .lastWhere((r) => r.path.endsWith('/summary'))
+        .queryParameters['scope'] as String?;
+
+    var server = FakeServer();
+    await pumpApp(tester, server: server, store: store);
+    expect(scope(server), 'personal');
+    await tester.tap(find.text('Keluarga'));
+    await tester.pumpAndSettle();
+    expect(scope(server), 'family');
+    await tester.pumpWidget(const SizedBox());
+
+    server = FakeServer();
+    await pumpApp(tester, server: server, store: store);
+    expect(scope(server), 'family');
   });
 
   testWidgets('being removed from the family falls back to the personal book',

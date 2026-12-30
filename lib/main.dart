@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'core/providers/data_providers.dart';
 import 'core/providers/session_provider.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/router/app_router.dart';
@@ -29,6 +30,7 @@ class BijakBudgetApp extends ConsumerStatefulWidget {
 class _BijakBudgetAppState extends ConsumerState<BijakBudgetApp> {
   /// Short trips away (photo picker, authenticator app) should not lock the app.
   static const _grace = Duration(seconds: 60);
+  static const _stale = Duration(seconds: 30);
 
   late final AppLifecycleListener _lifecycle;
   DateTime? _leftAt;
@@ -36,6 +38,7 @@ class _BijakBudgetAppState extends ConsumerState<BijakBudgetApp> {
   @override
   void initState() {
     super.initState();
+    ref.read(bookProvider); // loads the saved choice before the first fetch
     _lifecycle = AppLifecycleListener(
       onHide: () => _leftAt = DateTime.now(),
       onShow: () {
@@ -43,6 +46,12 @@ class _BijakBudgetAppState extends ConsumerState<BijakBudgetApp> {
         _leftAt = null;
         if (left != null && DateTime.now().difference(left) > _grace) {
           ref.read(sessionProvider.notifier).lock();
+        }
+        // Someone else in the family may have added entries meanwhile.
+        if (left != null &&
+            DateTime.now().difference(left) > _stale &&
+            ref.read(sessionProvider).status == SessionStatus.signedIn) {
+          refreshData(ref);
         }
       },
     );

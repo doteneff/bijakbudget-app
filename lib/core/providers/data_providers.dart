@@ -11,10 +11,36 @@ enum Book { personal, family }
 final _userId =
     Provider((ref) => ref.watch(sessionProvider.select((s) => s.user?.id)));
 
-final _chosenBook = StateProvider<Book>((ref) {
-  ref.watch(_userId); // every account starts on its personal book
-  return Book.personal;
-});
+final _chosenBook = NotifierProvider<_ChosenBook, Book>(_ChosenBook.new);
+
+/// Remembers the last book per account, so a shared expense is not recorded in
+/// the personal book after every restart.
+class _ChosenBook extends Notifier<Book> {
+  String? _key;
+  bool _picked = false;
+
+  @override
+  Book build() {
+    final id = ref.watch(_userId);
+    final key = _key = id == null ? null : 'book_$id';
+    _picked = false;
+    if (key != null) {
+      ref.read(storeProvider).read(key).then((saved) {
+        if (key == _key && !_picked && saved == Book.family.name) {
+          state = Book.family;
+        }
+      });
+    }
+    return Book.personal;
+  }
+
+  void choose(Book book) {
+    _picked = true;
+    state = book;
+    final key = _key;
+    if (key != null) ref.read(storeProvider).write(key, book.name).ignore();
+  }
+}
 
 /// Falls back to personal as soon as the user is no longer in a family.
 final bookProvider = Provider<Book>((ref) {
@@ -24,7 +50,7 @@ final bookProvider = Provider<Book>((ref) {
 });
 
 void chooseBook(WidgetRef ref, Book book) =>
-    ref.read(_chosenBook.notifier).state = book;
+    ref.read(_chosenBook.notifier).choose(book);
 
 final selectedDateProvider =
     StateProvider<DateTime>((ref) => dateOnly(DateTime.now()));

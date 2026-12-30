@@ -33,6 +33,13 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
     });
   }
 
+  /// Joining or creating a family opens its book.
+  Future<void> _enter(Future<Object?> Function() action) => _change(() async {
+        await action();
+        chooseBook(ref, Book.family);
+        return null;
+      });
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -88,7 +95,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
           ),
           const SizedBox(height: 8),
           BusyButton('Gabung',
-              onPressed: () => _change(() => api.joinFamily(_code.text))),
+              onPressed: () => _enter(() => api.joinFamily(_code.text))),
           const SizedBox(height: 32),
           const Text('Atau buat keluarga baru',
               style: TextStyle(fontWeight: FontWeight.w600)),
@@ -101,7 +108,7 @@ class _FamilyScreenState extends ConsumerState<FamilyScreen> {
           const SizedBox(height: 8),
           BusyButton('Buat keluarga',
               outlined: true,
-              onPressed: () => _change(() => api.createFamily(_name.text))),
+              onPressed: () => _enter(() => api.createFamily(_name.text))),
         ],
       ),
     );

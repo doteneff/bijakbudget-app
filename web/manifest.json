@@ -1,11 +1,13 @@
 {
-    "name": "bijak_budget",
-    "short_name": "bijak_budget",
+    "id": "bijakbudget",
+    "lang": "id",
+    "name": "BijakBudget",
+    "short_name": "BijakBudget",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#F6F4F8",
-    "theme_color": "#C3B5FA",
-    "description": "A new Flutter project.",
+    "background_color": "#F2F2F5",
+    "theme_color": "#F2F2F5",
+    "description": "Anggaran bersama untuk keluarga.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

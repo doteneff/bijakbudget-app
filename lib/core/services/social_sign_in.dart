@@ -9,7 +9,10 @@ class SocialSignIn {
 
   GoogleSignIn _google() => GoogleSignIn(serverClientId: _serverClientId);
 
+  /// A Google token on phones. Browsers go through Firebase, whose token the
+  /// API checks on a different route.
   Future<String?> googleIdToken() async {
+    if (kIsWeb) return _firebaseToken(GoogleAuthProvider());
     final account = await _google().signIn();
     if (account == null) return null;
     final token = (await account.authentication).idToken;
@@ -19,8 +22,9 @@ class SocialSignIn {
     return token;
   }
 
-  Future<String?> yahooIdToken() async {
-    final provider = OAuthProvider('yahoo.com');
+  Future<String?> yahooIdToken() => _firebaseToken(OAuthProvider('yahoo.com'));
+
+  Future<String?> _firebaseToken(AuthProvider provider) async {
     try {
       final credential = kIsWeb
           ? await FirebaseAuth.instance.signInWithPopup(provider)

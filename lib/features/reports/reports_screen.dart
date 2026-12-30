@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show Uint8List, kIsWeb;
+import 'package:flutter/foundation.dart' 
+    show TargetPlatform, Uint8List, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/format.dart';
@@ -469,7 +470,7 @@ class _ExportSheet extends ConsumerWidget {
       });
       if (!ok) return;
       if (navigator.mounted) navigator.pop();
-      if (kIsWeb) {
+      if (kIsWeb && defaultTargetPlatform != TargetPlatform.iOS) {
         messenger
             .showSnackBar(const SnackBar(content: Text('Laporan diunduh.')));
       }

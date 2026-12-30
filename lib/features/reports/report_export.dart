@@ -13,11 +13,12 @@ import 'report.dart';
 typedef SaveFile = Future<void> Function(
     Uint8List bytes, String name, String mimeType, Rect? origin);
 
-/// Opens the share sheet, which also offers saving. Browsers download the file.
+/// Opens the share sheet, which also offers saving. Computer browsers download.
 final saveFileProvider =
     Provider<SaveFile>((ref) => (bytes, name, mimeType, origin) async {
           final file = XFile.fromData(bytes, name: name, mimeType: mimeType);
-          if (kIsWeb) {
+          // iPhone web apps have no download list, so they share like phones do.
+          if (kIsWeb && defaultTargetPlatform != TargetPlatform.iOS) {
             await file.saveTo(name);
           } else {
             await SharePlus.instance.share(ShareParams(

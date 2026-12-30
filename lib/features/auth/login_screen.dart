@@ -1,9 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/providers/session_provider.dart';
+import '../../core/services/browser_tab.dart'
+    if (dart.library.js_interop) '../../core/services/browser_tab_web.dart';
 import '../../core/widgets/ui.dart';
 import 'auth_scaffold.dart';
+
+/// iPhones never offer to install a web app, so the sign-in screen explains how.
+final installHintProvider = Provider<bool>((ref) =>
+    kIsWeb && defaultTargetPlatform == TargetPlatform.iOS && inBrowserTab);
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -41,6 +48,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       title: 'BijakBudget',
       subtitle: 'Masuk untuk mencatat pengeluaran.',
       children: [
+        if (ref.watch(installHintProvider)) ...[
+          const _InstallHint(),
+          const SizedBox(height: 24),
+        ],
         Form(
           key: _form,
           child: AutofillGroup(
@@ -109,6 +120,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: const Text('Belum punya akun? Daftar'),
         ),
       ],
+    );
+  }
+}
+
+class _InstallHint extends StatelessWidget {
+  const _InstallHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+          color: c.secondaryContainer,
+          borderRadius: BorderRadius.circular(24)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(PhosphorIconsRegular.export,
+              size: 24, color: c.onSecondaryContainer),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Pasang dulu di iPhone',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
+                SizedBox(height: 4),
+                Text(
+                    'Di Safari, ketuk Bagikan lalu Tambah ke Layar Utama. Setelah itu masuk lewat ikon BijakBudget.'),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
@@ -100,7 +101,8 @@ class SessionNotifier extends Notifier<Session> {
   Future<void> loginWithGoogle() async {
     final token = await ref.read(socialProvider).googleIdToken();
     if (token != null) {
-      await _accept(await _api.auth('google', {'idToken': token}));
+      await _accept(await _api
+          .auth(kIsWeb ? 'firebase' : 'google', {'idToken': token}));
     }
   }
 
