@@ -64,8 +64,9 @@ void main() {
     await tester.enterText(field('Jumlah'), '45000');
     expect(find.text('45.000'), findsOneWidget);
     await tester.tap(find.text('Makan & minum').last);
-    await tester.scrollUntilVisible(find.text('Simpan'), 200,
-        scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
+    await centre(tester, find.text('Simpan'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
 
@@ -112,14 +113,14 @@ void main() {
     for (final (tab, content) in [
       ('Transaksi', 'Belanja mingguan'),
       ('Aset', 'Total aset'),
-      ('Akun', 'Edit profil'),
+      ('Akun', 'Tagihan rutin'),
     ]) {
       await tester.tap(find.byTooltip(tab));
       await tester.pumpAndSettle();
       expect(find.text(content), findsOneWidget);
     }
     for (final (link, content) in [
-      ('Edit profil', 'Username (opsional)'),
+      ('Tagihan rutin', 'Tambah tagihan'),
       ('Kategori', 'Pengeluaran'),
       ('Keamanan', 'Kunci biometrik'),
       ('Keluarga', 'Gabung dengan kode undangan'),
@@ -284,15 +285,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(field('Jumlah'), '45000');
     await tester.tap(find.text('Makan & minum').last);
-    final list = find.byType(Scrollable).last;
-    await tester.scrollUntilVisible(find.text('Galeri'), 200, scrollable: list);
+    await tester.pumpAndSettle();
+    await centre(tester, find.text('Galeri'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Galeri'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Lihat foto'), findsOneWidget);
 
     Future<void> save() async {
-      await tester.scrollUntilVisible(find.text('Simpan'), 200,
-          scrollable: list);
       await centre(tester, find.text('Simpan'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Simpan'));
@@ -348,7 +348,7 @@ void main() {
     await pumpApp(tester, server: server, store: signedIn());
     await tester.tap(find.byTooltip('Akun'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit profil'));
+    await tester.tap(find.byTooltip('Edit profil'));
     await tester.pumpAndSettle();
     Future<void> choose(String label) async {
       await tester.tap(find.byTooltip('Foto profil'));
@@ -404,7 +404,7 @@ void main() {
     await tester.tap(find.text('Tambah aset'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(field('Nilai saat ini'), '7500000');
+    await tester.enterText(field('Saldo'), '7500000');
     // The wallet card behind the sheet names its kind too.
     await tester.tap(find.text('Investasi').last);
     await tester.pumpAndSettle();
@@ -536,7 +536,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Keluar'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
     await tester.pumpAndSettle();
 
     await centre(tester, find.text('Lupa kata sandi?'));
@@ -547,11 +547,11 @@ void main() {
     await tester.tap(find.text('Kirim kode'));
     await tester.pumpAndSettle();
     await tester.enterText(field('Kode'), '123456');
-    await centre(tester, find.text('Masuk'));
+    await centre(tester, find.text('Masuk tanpa mengganti'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Masuk'));
+    await tester.tap(find.text('Masuk tanpa mengganti'));
     await tester.pumpAndSettle();
-    expect(find.text('Cek email kamu.'), findsNothing);
+    expect(find.text('Buat kata sandi baru.'), findsNothing);
     expect(find.byTooltip('Beranda'), findsOneWidget);
   });
 
@@ -591,5 +591,14 @@ void main() {
             .lastWhere((r) => r.path.endsWith('/summary'))
             .queryParameters['scope'],
         'personal');
+  });
+
+  testWidgets('the sign-in headline is centred', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, server: FakeServer(), store: MemoryStore({}));
+    final headline = find.textContaining('Bijak atur budget');
+    expect(tester.getCenter(headline).dx, moreOrLessEquals(195, epsilon: 1));
   });
 }

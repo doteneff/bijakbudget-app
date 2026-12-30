@@ -44,7 +44,7 @@ class AssetsScreen extends ConsumerWidget {
                       children: [
                         Text('Total aset',
                             style: TextStyle(color: colors.onSurfaceVariant)),
-                        Money(total, size: 50),
+                        Money(total, size: 36),
                       ],
                     ),
                   ),
@@ -62,7 +62,7 @@ class AssetsScreen extends ConsumerWidget {
                             side: BorderSide(
                                 color: colors.outlineVariant, width: 2),
                             shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(28))),
+                                borderRadius: BorderRadius.circular(20))),
                         icon: const Icon(PhosphorIconsRegular.plus),
                         label: const Text('Tambah aset')),
                   ),
@@ -75,18 +75,6 @@ class AssetsScreen extends ConsumerWidget {
     );
   }
 }
-
-const _assetLooks = <String, (IconData, String)>{
-  'bank': (PhosphorIconsDuotone.bank, 'transport'),
-  'cash': (PhosphorIconsDuotone.money, 'fun'),
-  'ewallet': (PhosphorIconsDuotone.deviceMobile, 'health'),
-  'investment': (PhosphorIconsDuotone.trendUp, 'shopping'),
-  'property': (PhosphorIconsDuotone.buildings, 'home'),
-  'vehicle': (PhosphorIconsDuotone.car, 'food'),
-};
-
-(IconData, String) _look(String type) =>
-    _assetLooks[type] ?? (PhosphorIconsDuotone.shapes, 'other');
 
 /// Tapping any card lifts it to the top; the card that was there slides back into the stack.
 class _Wallet extends StatefulWidget {
@@ -134,7 +122,7 @@ class _WalletState extends State<_Wallet> {
         height: isOpen ? full : folded + (a == last ? 0 : _overlap),
         child: _Card(
           a,
-          share: widget.total <= 0 ? 0 : a.value / widget.total,
+          share: widget.total <= 0 || a.value <= 0 ? 0 : a.value / widget.total,
           repeat: repeat,
           open: isOpen,
           headerHeight: folded,
@@ -177,14 +165,14 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, hueName) = _look(asset.type);
+    final (icon, hueName) = assetLook(asset.type);
     final hsl = HSLColor.fromColor(assetHue(hueName));
     final base = hsl.withHue((hsl.hue + repeat * 28) % 360).toColor();
     return Semantics(
       button: true,
       expanded: open,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(20),
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -206,7 +194,7 @@ class _Card extends StatelessWidget {
             // A bright top edge separates cards that overlap.
             child: DecoratedBox(
               decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: const Color(0x40FFFFFF))),
               child: Material(
                 type: MaterialType.transparency,
@@ -250,7 +238,7 @@ class _Card extends StatelessWidget {
               height: 42,
               decoration: const BoxDecoration(
                   color: Color(0x33FFFFFF), shape: BoxShape.circle),
-              child: PhosphorIcon(icon, size: 21, color: Colors.white),
+              child: PhosphorIcon(icon, size: 18, color: Colors.white),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -259,7 +247,7 @@ class _Card extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 16.5,
+                      fontSize: 15,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.3)),
             ),
@@ -277,7 +265,7 @@ class _Card extends StatelessWidget {
                       alignment: Alignment.centerRight,
                       child: Text(rupiah(asset.value),
                           style: const TextStyle(
-                              fontSize: 15.5,
+                              fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                               fontFeatures: tabular)),
                     ),
@@ -314,7 +302,7 @@ class _Card extends StatelessWidget {
                     minimumSize: const Size.square(48),
                     backgroundColor: const Color(0x40FFFFFF),
                     foregroundColor: Colors.white),
-                icon: const Icon(PhosphorIconsRegular.pencilSimple, size: 20),
+                icon: const Icon(PhosphorIconsRegular.pencilSimple, size: 18),
               ),
             ],
           ),
@@ -362,8 +350,8 @@ class _AssetSheet extends ConsumerStatefulWidget {
 class _AssetSheetState extends ConsumerState<_AssetSheet> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.asset?.name ?? '');
-  late final _value =
-      TextEditingController(text: formatAmountInput(widget.asset?.value ?? 0));
+  late final _storedValue = formatAmountInput(widget.asset?.value ?? 0);
+  late final _value = TextEditingController(text: _storedValue);
   late final _note = TextEditingController(text: widget.asset?.note ?? '');
   late String _type = widget.asset?.type ?? 'bank';
 
@@ -392,7 +380,9 @@ class _AssetSheetState extends ConsumerState<_AssetSheet> {
         {
           'name': _name.text.trim(),
           'type': _type,
-          'value': parseAmount(_value.text),
+          // Left out when untouched, so payments made meanwhile are not undone.
+          if (widget.asset == null || _value.text != _storedValue)
+            'value': parseAmount(_value.text),
           'note': _note.text.trim().isEmpty ? null : _note.text.trim(),
         },
         id: widget.asset?.id));
@@ -425,13 +415,21 @@ class _AssetSheetState extends ConsumerState<_AssetSheet> {
           const SizedBox(height: 4),
           ChoiceGrid([
             for (final t in assetTypes.entries)
-              ChoiceTile(_look(t.key).$1, t.value,
-                  hue: assetHue(_look(t.key).$2),
+              ChoiceTile(assetLook(t.key).$1, t.value,
+                  hue: assetHue(assetLook(t.key).$2),
                   selected: _type == t.key,
                   onTap: () => setState(() => _type = t.key)),
           ]),
-          const SizedBox(height: 16),
-          AmountField(_value, label: 'Nilai saat ini', required: false),
+          const SizedBox(height: 14),
+          AmountField(_value,
+              label: walletTypes.contains(_type) ? 'Saldo' : 'Nilai saat ini',
+              required: false),
+          if (walletTypes.contains(_type))
+            const Padding(
+              padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
+              child:
+                  Text('Saldo ikut berubah saat kamu memilihnya di transaksi.'),
+            ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _note,
@@ -439,7 +437,7 @@ class _AssetSheetState extends ConsumerState<_AssetSheet> {
             decoration: const InputDecoration(
                 labelText: 'Catatan (opsional)', counterText: ''),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           BusyButton('Simpan', onPressed: _save),
           if (widget.asset != null)
             TextButton(

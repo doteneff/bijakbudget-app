@@ -15,6 +15,9 @@ extension MoneyColors on ColorScheme {
   Color get expenseTile =>
       _light ? const Color(0xFFF9DDEC) : const Color(0xFF41233A);
 
+  /// Cards on the coloured page background.
+  Color get pane => surfaceContainerLow.withValues(alpha: _light ? 0.78 : 0.72);
+
   /// Text on the gradient, in both themes.
   Color get auraInk => const Color(0xFF17121F);
 
@@ -86,11 +89,11 @@ class AppTheme {
 
   static ThemeData _build(ColorScheme c) {
     const family = 'PlusJakartaSans';
-    const radius = BorderRadius.all(Radius.circular(18));
+    const radius = BorderRadius.all(Radius.circular(14));
     const buttonShape = StadiumBorder();
-    const buttonSize = Size(64, 54);
+    const buttonSize = Size(64, 48);
     const buttonText = TextStyle(
-        fontFamily: family, fontSize: 15, fontWeight: FontWeight.w700);
+        fontFamily: family, fontSize: 14, fontWeight: FontWeight.w600);
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
             borderRadius: radius,
@@ -101,8 +104,8 @@ class AppTheme {
       fontFamily: family,
       // Material's default tracking is tuned for Roboto and reads loose in this typeface.
       textTheme: const TextTheme(
-        bodyLarge: TextStyle(letterSpacing: -0.1),
-        bodyMedium: TextStyle(letterSpacing: 0),
+        bodyLarge: TextStyle(fontSize: 15, letterSpacing: -0.1),
+        bodyMedium: TextStyle(fontSize: 13.5, letterSpacing: 0),
         bodySmall: TextStyle(letterSpacing: 0),
         labelLarge: TextStyle(letterSpacing: 0),
       ),
@@ -115,18 +118,19 @@ class AppTheme {
         TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
       }),
       scaffoldBackgroundColor: c.surface,
+      iconTheme: IconThemeData(size: 21, color: c.onSurface),
       appBarTheme: AppBarTheme(
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        toolbarHeight: 68,
+        toolbarHeight: 58,
         titleTextStyle: TextStyle(
             fontFamily: family,
             color: c.onSurface,
-            fontSize: 24,
+            fontSize: 19,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.8),
+            letterSpacing: -0.5),
       ),
       dividerTheme:
           DividerThemeData(color: c.outlineVariant, thickness: 1, space: 1),
@@ -136,12 +140,12 @@ class AppTheme {
         filled: true,
         fillColor: c.surfaceContainerLow,
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: border(Colors.transparent),
         enabledBorder: border(c.outlineVariant),
-        focusedBorder: border(c.primary, 2),
+        focusedBorder: border(c.primary, 1.4),
         errorBorder: border(c.error),
-        focusedErrorBorder: border(c.error, 2),
+        focusedErrorBorder: border(c.error, 1.4),
       ),
       filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
@@ -157,7 +161,7 @@ class AppTheme {
               side: BorderSide(color: c.outlineVariant))),
       textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
-              textStyle: buttonText.copyWith(fontSize: 14))),
+              textStyle: buttonText.copyWith(fontSize: 13.5))),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: c.primary,
         foregroundColor: c.onPrimary,
@@ -169,7 +173,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(32))),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       ),
       dialogTheme: DialogThemeData(
           backgroundColor: c.surfaceContainerLow,

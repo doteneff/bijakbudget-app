@@ -12,7 +12,10 @@ Backend counterpart: `bijakbudget-api/docs/PROGRESS.md`.
 | Budget on a certain date | Beranda > tap the date, or use the arrows |
 | Assets | Aset tab |
 | Gmail / Yahoo sign-in | Login screen |
-| OTP sign-in | "Lupa kata sandi?" on the login screen: a 6-digit code by email |
+| OTP sign-in, forgotten password | "Lupa kata sandi?" on the login screen: a 6-digit code by email, with or without a new password |
+| Recurring bills and installments | + > Tagihan, or Akun > Tagihan rutin; "Bayar" records the expense and moves the due date on |
+| Wallet balances | "Dibayar dari" / "Masuk ke" on a transaction; cash, bank and e-wallet assets |
+| Budget carry-over | A month without a budget uses the latest earlier one; Beranda says which |
 | Authenticator sync | Akun > Keamanan (QR, open in app, manual key, recovery codes) |
 | Biometric | Akun > Keamanan. Locks on start and after 60 s in the background |
 | Family | Akun > Keluarga |
@@ -40,7 +43,7 @@ manually as assets.
 ## Verification
 
 - `flutter analyze`: no issues.
-- `flutter test`: 33 tests against a fake server.
+- `flutter test`: 43 tests against a fake server.
 - A temporary test ran the app's API client and models against the real backend: passed.
 - Screens were rendered to images and checked in light and dark.
 - A release APK builds (arm64). Google sign-in needs its signing key's SHA-1 in Firebase; the debug

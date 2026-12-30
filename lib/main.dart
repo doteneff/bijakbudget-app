@@ -8,6 +8,7 @@ import 'core/providers/session_provider.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/ui.dart';
 import 'features/auth/gate_screens.dart';
 import 'firebase_options.dart';
 
@@ -77,7 +78,8 @@ class _BijakBudgetAppState extends ConsumerState<BijakBudgetApp> {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(routerProvider),
       // The lock sits above the navigator so open forms survive unlocking.
-      builder: (context, child) => Stack(
+      builder: (context, child) => PhoneFrame(
+          child: Stack(
         children: [
           ExcludeFocus(
             excluding: locked,
@@ -88,7 +90,7 @@ class _BijakBudgetAppState extends ConsumerState<BijakBudgetApp> {
               OverlayEntry(builder: (_) => const LockScreen()),
             ]),
         ],
-      ),
+      )),
     );
   }
 }

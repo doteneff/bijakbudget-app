@@ -103,6 +103,14 @@ final categoriesProvider = FutureProvider.autoDispose<List<Category>>(
 final assetsProvider = FutureProvider.autoDispose<List<Asset>>(
     (ref) => ref.watch(apiProvider).assets(_scope(ref)));
 
+/// Ordered by due date.
+final billsProvider = FutureProvider.autoDispose<List<Bill>>(
+    (ref) => ref.watch(apiProvider).bills(_scope(ref)));
+
+/// Where the wallet used last is remembered, per account and book.
+String lastWalletKey(WidgetRef ref) =>
+    'wallet_${ref.read(bookProvider).name}_${ref.read(_userId)}';
+
 final familyProvider = FutureProvider.autoDispose<FamilyGroup?>((ref) {
   _scope(ref);
   return ref.watch(apiProvider).family();

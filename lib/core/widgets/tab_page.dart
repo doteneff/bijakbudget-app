@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,20 +27,13 @@ class TabPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(sessionProvider.select((s) => s.user));
-    final surface = Theme.of(context).colorScheme.surface;
     return Scaffold(
+      backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         titleSpacing: 12,
-        flexibleSpace: ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-            child: ColoredBox(
-                color: surface.withValues(alpha: 0.82),
-                child: const SizedBox.expand()),
-          ),
-        ),
+        flexibleSpace: const _HeaderGlass(),
         title: Row(
           children: [
             if (controls)
@@ -95,8 +86,58 @@ class TabPage extends ConsumerWidget {
 Widget _title(String text) => FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
-      child: Text(text, style: const TextStyle(fontSize: 21)),
+      child: Text(text, style: const TextStyle(fontSize: 18)),
     );
+
+/// Nothing at rest; glass once content passes under the header.
+class _HeaderGlass extends StatefulWidget {
+  const _HeaderGlass();
+
+  @override
+  State<_HeaderGlass> createState() => _HeaderGlassState();
+}
+
+class _HeaderGlassState extends State<_HeaderGlass> {
+  ScrollNotificationObserverState? _observer;
+  bool _under = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _observer?.removeListener(_onScroll);
+    _observer = ScrollNotificationObserver.maybeOf(context)
+      ?..addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _observer?.removeListener(_onScroll);
+    super.dispose();
+  }
+
+  void _onScroll(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return;
+    final under = n.metrics.extentBefore > 2;
+    if (under != _under) setState(() => _under = under);
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+        opacity: _under ? 1 : 0,
+        duration: motion(context, 180),
+        child: ClipRect(
+          child: BackdropFilter(
+            filter: Glass.frost(20),
+            child: ColoredBox(
+                color: Theme.of(context)
+                    .colorScheme
+                    .surface
+                    .withValues(alpha: 0.6),
+                child: const SizedBox.expand()),
+          ),
+        ),
+      );
+}
 
 /// The title with the open book under it. Tapping changes to the other book.
 /// People without a family have one book, so they see only the title.
@@ -179,7 +220,7 @@ class _ThemeSwitch extends ConsumerWidget {
         child: Icon(
             dark ? PhosphorIconsRegular.sun : PhosphorIconsRegular.moonStars,
             key: ValueKey(dark),
-            size: 22),
+            size: 19),
       ),
     );
   }

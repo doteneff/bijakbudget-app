@@ -44,13 +44,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       showcase: true,
-      title: 'Bijak atur budget, tenang tiap bulan.',
+      title: 'Bijak atur budget,\ntenang tiap bulan.',
       subtitle:
           'Catat pengeluaran dan lihat sisanya,\nsendiri atau sekeluarga.',
       children: [
         if (ref.watch(installHintProvider)) ...[
           const _InstallHint(),
-          const SizedBox(height: 24),
+          const SizedBox(height: 18),
         ],
         Form(
           key: _form,
@@ -77,7 +77,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         Align(
           alignment: Alignment.centerRight,
           child: TextButton(
-            onPressed: () => context.push('/email-code'),
+            onPressed: () =>
+                context.push('/email-code', extra: _email.text.trim()),
             child: const Text('Lupa kata sandi?'),
           ),
         ),
@@ -101,12 +102,12 @@ class _InstallHint extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-          color: c.secondaryContainer, borderRadius: BorderRadius.circular(24)),
+          color: c.secondaryContainer, borderRadius: BorderRadius.circular(18)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(PhosphorIconsRegular.export,
-              size: 24, color: c.onSecondaryContainer),
+              size: 20, color: c.onSecondaryContainer),
           const SizedBox(width: 14),
           const Expanded(
             child: Column(

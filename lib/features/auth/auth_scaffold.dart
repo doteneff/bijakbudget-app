@@ -43,9 +43,9 @@ class AuthScaffold extends StatelessWidget {
                   SizedBox(height: wide ? 32 : 0),
                   ClipRRect(
                     borderRadius: wide
-                        ? BorderRadius.circular(40)
+                        ? BorderRadius.circular(32)
                         : const BorderRadius.vertical(
-                            bottom: Radius.circular(40)),
+                            bottom: Radius.circular(32)),
                     child: Aura(
                       radius: 0,
                       padding: EdgeInsets.fromLTRB(
@@ -94,7 +94,7 @@ class _Hero extends StatelessWidget {
         if (showcase) ...[
           const SizedBox(height: 14),
           const _BudgetArch(),
-          const SizedBox(height: 22),
+          const SizedBox(height: 16),
         ] else ...[
           SizedBox(
             height: 48,
@@ -111,19 +111,19 @@ class _Hero extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 20),
         ],
         Text(title,
             textAlign: align,
             style: const TextStyle(
-                fontSize: 32,
+                fontSize: 26,
                 height: 1.12,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -1.2)),
         const SizedBox(height: 8),
         Text(subtitle,
             textAlign: align,
-            style: const TextStyle(fontSize: 15, height: 1.4)),
+            style: const TextStyle(fontSize: 14, height: 1.4)),
       ],
     );
   }
@@ -150,46 +150,50 @@ class _BudgetArch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MediaQuery.withNoTextScaling(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: SizedBox.fromSize(
-          size: _size,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: motion(context, 900),
-            curve: glide,
-            builder: (context, t, name) => Stack(
-              children: [
-                Positioned.fill(child: CustomPaint(painter: _ArchPainter(t))),
-                for (final (icon, angle, _) in _arcs(t))
-                  Positioned(
-                    left: _centre.dx + _radius * math.cos(angle) - 11,
-                    top: _centre.dy + _radius * math.sin(angle) - 11,
-                    child: Opacity(
-                      opacity: t,
-                      child: PhosphorIcon(categoryIcon(icon),
-                          size: 22, color: Colors.white),
-                    ),
-                  ),
-                name!,
-              ],
-            ),
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+      child: SizedBox(
+        width: double.infinity,
+        height: _size.height * 0.84,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SizedBox.fromSize(
+            size: _size,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: motion(context, 900),
+              curve: glide,
+              builder: (context, t, name) => Stack(
                 children: [
-                  Image.asset('assets/brand/mark.png',
-                      height: 58, excludeFromSemantics: true),
-                  const SizedBox(height: 8),
-                  const Text('BijakBudget',
-                      maxLines: 1,
-                      style: TextStyle(
-                          fontSize: 21,
-                          height: 1.2,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.6)),
+                  Positioned.fill(child: CustomPaint(painter: _ArchPainter(t))),
+                  for (final (icon, angle, _) in _arcs(t))
+                    Positioned(
+                      left: _centre.dx + _radius * math.cos(angle) - 11,
+                      top: _centre.dy + _radius * math.sin(angle) - 11,
+                      child: Opacity(
+                        opacity: t,
+                        child: PhosphorIcon(categoryIcon(icon),
+                            size: 19, color: Colors.white),
+                      ),
+                    ),
+                  name!,
                 ],
+              ),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset('assets/brand/mark.png',
+                        height: 58, excludeFromSemantics: true),
+                    const SizedBox(height: 8),
+                    const Text('BijakBudget',
+                        maxLines: 1,
+                        style: TextStyle(
+                            fontSize: 18,
+                            height: 1.2,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.6)),
+                  ],
+                ),
               ),
             ),
           ),

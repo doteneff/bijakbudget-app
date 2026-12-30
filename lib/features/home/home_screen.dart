@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/tab_page.dart';
 import '../../core/widgets/ui.dart';
 import '../transactions/transaction_detail.dart';
+import '../bills/bills_section.dart';
 import 'budget_sheet.dart';
 
 int _daysInMonth(DateTime d) => DateTime(d.year, d.month + 1, 0).day;
@@ -27,13 +28,7 @@ class HomeScreen extends ConsumerWidget {
         ref.read(selectedDateProvider.notifier).state = dateOnly(d);
 
     Future<void> pick() async {
-      final picked = await showDatePicker(
-        context: context,
-        initialDate: date,
-        firstDate: DateTime(2000),
-        lastDate: DateTime(2100),
-        helpText: 'Cek anggaran pada tanggal',
-      );
+      final picked = await pickDate(context, 'Cek anggaran pada tanggal', date);
       if (picked != null) select(picked);
     }
 
@@ -124,6 +119,7 @@ class _Day extends ConsumerWidget {
           ),
         ),
         Reveal(order: 2, child: _MonthBars(summary, onSelect: onSelect)),
+        if (isToday) const BillsSection(),
         SectionTitle('Transaksi $when'),
         Reveal(
           order: 3,
@@ -187,13 +183,13 @@ class _Balance extends ConsumerWidget {
             children: [
               Text('Belum ada anggaran untuk ${monthName(summary.date)}.',
                   style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 18,
                       height: 1.25,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.6)),
               const SizedBox(height: 8),
               Text('Terpakai bulan ini ${rupiah(summary.monthSpent)}'),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               FilledButton(
                   onPressed: edit,
                   style: FilledButton.styleFrom(
@@ -234,7 +230,7 @@ class _Balance extends ConsumerWidget {
                   '${over ? 'Melebihi anggaran' : 'Sisa anggaran'} per ${isToday ? 'hari ini' : shortDate(summary.date)}',
                   style: TextStyle(color: colors.onSurfaceVariant)),
               Money(left.abs(),
-                  size: 50, color: over ? colors.error : colors.onSurface),
+                  size: 38, color: over ? colors.error : colors.onSurface),
             ],
           ),
         ),
@@ -267,7 +263,7 @@ class _Balance extends ConsumerWidget {
                           backgroundColor: const Color(0x73FFFFFF),
                           foregroundColor: colors.auraInk),
                       icon: const Icon(PhosphorIconsRegular.pencilSimple,
-                          size: 20),
+                          size: 18),
                     ),
                   ],
                 ),
@@ -277,7 +273,7 @@ class _Balance extends ConsumerWidget {
                   children: [
                     Text(percent(used),
                         style: const TextStyle(
-                            fontSize: 44,
+                            fontSize: 34,
                             height: 1.1,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -2)),
@@ -294,6 +290,11 @@ class _Balance extends ConsumerWidget {
                 Text(pace, style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
                 Text('${rupiah(summary.spentToDate)} dari ${rupiah(budget)}'),
+                if (summary.carriedFrom != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                      'Sama seperti anggaran ${monthName(summary.carriedFrom!)}'),
+                ],
               ],
             ),
           ),
@@ -427,7 +428,7 @@ class _MonthBars extends ConsumerWidget {
                 child: Text('Pengeluaran harian',
                     overflow: TextOverflow.ellipsis,
                     style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                        TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
               ),
               Flexible(
                 child: FittedBox(
@@ -516,7 +517,7 @@ class _CategoryRow extends StatelessWidget {
                 Text(category.name,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w600)),
+                        fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text(
                   limit > 0
@@ -533,7 +534,7 @@ class _CategoryRow extends StatelessWidget {
           if (limit > 0)
             Text(percent(spent / limit),
                 style: TextStyle(
-                    fontSize: 17,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.4,
                     fontFeatures: tabular,

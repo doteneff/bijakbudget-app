@@ -106,7 +106,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     busy: _uploading, onTap: () => _photoMenu(user)),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 18),
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.words,
@@ -138,7 +138,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               enabled: false,
               decoration: const InputDecoration(labelText: 'Email'),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 18),
             BusyButton('Simpan', onPressed: _save),
           ],
         ),
@@ -228,11 +228,11 @@ class _PhotoSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('Foto profil',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
         const SizedBox(height: 14),
         Material(
           color: Theme.of(context).colorScheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(18),
           clipBehavior: Clip.antiAlias,
           child: Column(children: [
             if (hasPhoto)
