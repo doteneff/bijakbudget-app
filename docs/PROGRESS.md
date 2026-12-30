@@ -43,7 +43,7 @@ manually as assets.
 ## Verification
 
 - `flutter analyze`: no issues.
-- `flutter test`: 43 tests against a fake server.
+- `flutter test`: 47 tests against a fake server.
 - A temporary test ran the app's API client and models against the real backend: passed.
 - Screens were rendered to images and checked in light and dark.
 - A release APK builds (arm64). Google sign-in needs its signing key's SHA-1 in Firebase; the debug
