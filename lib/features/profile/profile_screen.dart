@@ -79,7 +79,7 @@ class ProfileScreen extends ConsumerWidget {
               PhosphorIconsDuotone.usersThree,
               'food',
               'Keluarga',
-              user.familyId == null ? 'Belum tergabung' : 'Anggota dan kode',
+              user.familyId == null ? 'Buat atau gabung' : 'Anggota dan kode',
               const FamilyScreen()),
           link(PhosphorIconsDuotone.calendarCheck, 'bills', 'Tagihan rutin',
               'Listrik, internet, cicilan', const BillsScreen()),

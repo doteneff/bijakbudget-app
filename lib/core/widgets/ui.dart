@@ -760,7 +760,8 @@ Future<bool> attempt(
 Future<bool> confirm(BuildContext context,
     {required String title,
     required String message,
-    required String action}) async {
+    required String action,
+    bool danger = true}) async {
   final result = await showDialog<bool>(
     context: context,
     barrierColor: glassBarrier,
@@ -798,11 +799,13 @@ Future<bool> confirm(BuildContext context,
                       Expanded(
                         child: FilledButton(
                           onPressed: () => Navigator.pop(context, true),
-                          style: FilledButton.styleFrom(
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.error,
-                              foregroundColor:
-                                  Theme.of(context).colorScheme.onError),
+                          style: danger
+                              ? FilledButton.styleFrom(
+                                  backgroundColor:
+                                      Theme.of(context).colorScheme.error,
+                                  foregroundColor:
+                                      Theme.of(context).colorScheme.onError)
+                              : null,
                           child: Text(action, textAlign: TextAlign.center),
                         ),
                       ),
