@@ -23,7 +23,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _obscure = true;
 
   @override
   void dispose() {
@@ -43,10 +42,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final session = ref.read(sessionProvider.notifier);
     return AuthScaffold(
-      title: 'BijakBudget',
-      subtitle: 'Masuk untuk mencatat pengeluaran.',
+      showcase: true,
+      title: 'Bijak atur budget, tenang tiap bulan.',
+      subtitle:
+          'Catat pengeluaran dan lihat sisanya,\nsendiri atau sekeluarga.',
       children: [
         if (ref.watch(installHintProvider)) ...[
           const _InstallHint(),
@@ -66,59 +66,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   validator: validateEmail,
                 ),
                 const SizedBox(height: 12),
-                TextFormField(
-                  controller: _password,
-                  decoration: InputDecoration(
-                    labelText: 'Kata sandi',
-                    suffixIcon: IconButton(
-                      tooltip: _obscure
-                          ? 'Tampilkan kata sandi'
-                          : 'Sembunyikan kata sandi',
-                      icon: Icon(_obscure
-                          ? PhosphorIconsRegular.eye
-                          : PhosphorIconsRegular.eyeSlash),
-                      onPressed: () => setState(() => _obscure = !_obscure),
-                    ),
-                  ),
-                  obscureText: _obscure,
-                  autofillHints: const [AutofillHints.password],
-                  validator: (v) =>
-                      (v?.isEmpty ?? true) ? 'Masukkan kata sandi' : null,
-                  onFieldSubmitted: (_) => _login(),
-                ),
+                PasswordField(_password,
+                    validator: (v) =>
+                        (v?.isEmpty ?? true) ? 'Masukkan kata sandi' : null,
+                    onSubmitted: _login),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () => context.push('/email-code'),
+            child: const Text('Lupa kata sandi?'),
+          ),
+        ),
+        const SizedBox(height: 4),
         BusyButton('Masuk', onPressed: _login),
+        const SocialButtons(),
         const SizedBox(height: 8),
-        TextButton(
-          onPressed: () => context.push('/email-code'),
-          child: const Text('Masuk dengan kode email'),
-        ),
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 12),
-          child: Row(children: [
-            Expanded(child: Divider()),
-            Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: Text('atau')),
-            Expanded(child: Divider()),
-          ]),
-        ),
-        BusyButton('Lanjutkan dengan Google',
-            outlined: true,
-            onPressed: () => attempt(context, session.loginWithGoogle)),
-        const SizedBox(height: 10),
-        BusyButton('Lanjutkan dengan Yahoo',
-            outlined: true,
-            onPressed: () => attempt(context, session.loginWithYahoo)),
-        const SizedBox(height: 20),
-        TextButton(
-          onPressed: () => context.push('/register'),
-          child: const Text('Belum punya akun? Daftar'),
-        ),
+        AuthSwitch('Belum punya akun?', 'Daftar',
+            onPressed: () => context.push('/register')),
       ],
     );
   }
@@ -133,8 +101,7 @@ class _InstallHint extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-          color: c.secondaryContainer,
-          borderRadius: BorderRadius.circular(24)),
+          color: c.secondaryContainer, borderRadius: BorderRadius.circular(24)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

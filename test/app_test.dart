@@ -20,6 +20,8 @@ void main() {
 
     await tester.enterText(field('Email'), 'rani@example.com');
     await tester.enterText(field('Kata sandi'), 'rahasia123');
+    await centre(tester, find.text('Masuk'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
     expect(find.text('Verifikasi dua langkah'), findsOneWidget);
@@ -42,6 +44,8 @@ void main() {
 
     await tester.enterText(field('Email'), 'rani@example.com');
     await tester.enterText(field('Kata sandi'), 'salah');
+    await centre(tester, find.text('Masuk'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
     expect(find.text('Email atau kata sandi salah'), findsOneWidget);
@@ -389,8 +393,7 @@ void main() {
     }
   });
 
-  testWidgets('an asset is added with a kind tile',
-      (tester) async {
+  testWidgets('an asset is added with a kind tile', (tester) async {
     final server = FakeServer()
       ..overrides['POST /assets'] = (201, {'id': 'new'});
     await pumpApp(tester, server: server, store: signedIn());
@@ -510,11 +513,21 @@ void main() {
     await tester.enterText(field('Nama'), 'Rani');
     await tester.enterText(field('Email'), 'rani@example.com');
     await tester.enterText(field('Kata sandi'), 'rahasia123');
+    await tester.enterText(field('Ulangi kata sandi'), 'rahasia12');
     await centre(tester, find.text('Daftar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Daftar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kata sandinya belum sama'), findsOneWidget);
+    expect(server.requests.any((r) => r.path.endsWith('/register')), isFalse);
+
+    await tester.enterText(field('Ulangi kata sandi'), 'rahasia123');
+    await centre(tester, find.text('Daftar'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Daftar'));
     await tester.pumpAndSettle();
     expect(find.text('Rp 3.535.000'), findsOneWidget);
-    expect(find.text('Buat akun'), findsNothing);
+    expect(find.text('Mulai bijak hari ini.'), findsNothing);
 
     await tester.tap(find.byTooltip('Akun'));
     await tester.pumpAndSettle();
@@ -526,15 +539,19 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Keluar'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Masuk dengan kode email'));
+    await centre(tester, find.text('Lupa kata sandi?'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lupa kata sandi?'));
     await tester.pumpAndSettle();
     await tester.enterText(field('Email'), 'rani@example.com');
     await tester.tap(find.text('Kirim kode'));
     await tester.pumpAndSettle();
     await tester.enterText(field('Kode'), '123456');
+    await centre(tester, find.text('Masuk'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Masuk'));
     await tester.pumpAndSettle();
-    expect(find.text('Kode email'), findsNothing);
+    expect(find.text('Cek email kamu.'), findsNothing);
     expect(find.byTooltip('Beranda'), findsOneWidget);
   });
 

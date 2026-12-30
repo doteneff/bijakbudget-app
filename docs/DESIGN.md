@@ -30,6 +30,8 @@ Built with the `anti-ui-slop` skill.
 - A tab header holds three things: avatar, title and the day/night button. The open book is a line
   under the title; tapping it changes to the other book. Date bars have no box of their own.
 - One of a few kinds is picked from icon tiles in the form (categories, asset kinds), never a dropdown.
+- Sign-in screens open with the gradient across the top edge and a one-line headline. Only login shows
+  the budget arch: spending categories in mirrored shares around the app's name, opening once. Password rules tick while typing.
 - The profile photo is changed by tapping it.
 - The bundled font has its joined "fi" and "ffi" shapes removed, because they hide the dot of the i.
 - "Transaksi" is an entry; "catatan" is only the note on one.

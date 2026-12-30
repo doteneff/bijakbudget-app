@@ -44,11 +44,11 @@ class _EmailCodeScreenState extends ConsumerState<EmailCodeScreen> {
   @override
   Widget build(BuildContext context) {
     return AuthScaffold(
-      appBar: AppBar(),
-      title: 'Kode email',
+      back: true,
+      title: _sent ? 'Cek email kamu.' : 'Masuk tanpa kata sandi.',
       subtitle: _sent
           ? 'Masukkan 6 angka yang dikirim ke ${_email.text.trim()}.'
-          : 'Kami kirim kode sekali pakai. Tidak perlu kata sandi.',
+          : 'Lupa kata sandi? Kami kirim kode 6 angka ke email kamu untuk masuk.',
       children: _sent
           ? [
               TextField(

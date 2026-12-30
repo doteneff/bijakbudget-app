@@ -152,6 +152,22 @@ void main() {
     expect(find.text('Ekspor PDF'), findsNothing);
   });
 
+  testWidgets('signing in and registering fit a small phone with large text',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, server: FakeServer(), store: MemoryStore());
+    expect(tester.takeException(), isNull);
+    final register = find.text('Belum punya akun? Daftar');
+    await centre(tester, register);
+    await tester.pumpAndSettle();
+    await tester.tap(register);
+    await tester.pumpAndSettle();
+    expect(find.text('Mulai bijak hari ini.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('screens fit a small phone with large text', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
