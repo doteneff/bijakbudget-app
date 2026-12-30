@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'session_provider.dart';
 
 final themeModeProvider =
-    StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
-  return ThemeModeNotifier();
-});
+    NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
 
-class ThemeModeNotifier extends StateNotifier<ThemeMode> {
-  ThemeModeNotifier() : super(ThemeMode.dark);
+class ThemeModeNotifier extends Notifier<ThemeMode> {
+  static const _key = 'theme_mode';
 
-  void toggle() =>
-      state = state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+  @override
+  ThemeMode build() {
+    ref.read(storeProvider).read(_key).then((saved) {
+      state = ThemeMode.values.asNameMap()[saved] ?? ThemeMode.system;
+    });
+    return ThemeMode.system;
+  }
 
-  bool get isDark => state == ThemeMode.dark;
+  Future<void> set(ThemeMode mode) async {
+    state = mode;
+    await ref.read(storeProvider).write(_key, mode.name);
+  }
 }
