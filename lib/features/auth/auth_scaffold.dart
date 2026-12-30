@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -129,9 +130,33 @@ class _Hero extends StatelessWidget {
   }
 }
 
+extension on Animation<double> {
+  /// Completes when a running animation stops, at either end.
+  Future<void> toEnd() {
+    final done = Completer<void>();
+    void check(AnimationStatus status) {
+      if (status.isAnimating || done.isCompleted) return;
+      removeStatusListener(check);
+      done.complete();
+    }
+
+    addStatusListener(check);
+    return done.future;
+  }
+}
+
 /// A budget split into spending categories around the app's name. The parts
-/// open from the middle to both sides once.
-class _BudgetArch extends StatelessWidget {
+/// open from the middle to both sides once, after the page itself is on screen.
+class _BudgetArch extends StatefulWidget {
+  const _BudgetArch();
+
+  @override
+  State<_BudgetArch> createState() => _BudgetArchState();
+}
+
+class _BudgetArchState extends State<_BudgetArch> {
+  static const _mark = AssetImage('assets/brand/mark.png');
+
   static const _size = Size(300, 164);
   static const _radius = 122.0, _thickness = 44.0;
   static const _centre = Offset(150, 146);
@@ -145,7 +170,28 @@ class _BudgetArch extends StatelessWidget {
     ('bills', 30.0),
   ];
 
-  const _BudgetArch();
+  bool _started = false, _open = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    _openWhenVisible();
+  }
+
+  /// The first frames at launch are slow, and the page fades in over the
+  /// splash. Opening during either would hide most of the movement.
+  Future<void> _openWhenVisible() async {
+    final page = ModalRoute.of(context)?.animation;
+    await precacheImage(_mark, context);
+    await WidgetsBinding.instance.endOfFrame;
+    if (page != null && page.isAnimating) {
+      await page.toEnd();
+    }
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) setState(() => _open = true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -158,9 +204,9 @@ class _BudgetArch extends StatelessWidget {
           child: SizedBox.fromSize(
             size: _size,
             child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: motion(context, 900),
-              curve: glide,
+              tween: Tween(begin: 0, end: _open ? 1 : 0),
+              duration: motion(context, 1100),
+              curve: Curves.easeInOutCubic,
               builder: (context, t, name) => Stack(
                 children: [
                   Positioned.fill(child: CustomPaint(painter: _ArchPainter(t))),
@@ -182,8 +228,8 @@ class _BudgetArch extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset('assets/brand/mark.png',
-                        height: 58, excludeFromSemantics: true),
+                    const Image(
+                        image: _mark, height: 58, excludeFromSemantics: true),
                     const SizedBox(height: 8),
                     const Text('BijakBudget',
                         maxLines: 1,
@@ -220,7 +266,8 @@ class _ArchPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const radius = _BudgetArch._radius, thickness = _BudgetArch._thickness;
+    const radius = _BudgetArchState._radius,
+        thickness = _BudgetArchState._thickness;
     const corner = 12.0, gap = 5.0;
     // A thinner stroke with round joins gives each part soft corners.
     final paint = Paint()
@@ -230,17 +277,23 @@ class _ArchPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = corner * 2
       ..strokeJoin = StrokeJoin.round;
-    for (final (category, middle, sweep) in _BudgetArch._arcs(t)) {
+    for (final (category, middle, sweep) in _BudgetArchState._arcs(t)) {
       const outer = radius + thickness / 2 - corner;
       const inner = radius - thickness / 2 + corner;
       const inset = corner + gap / 2;
       final half = sweep / 2;
       if (half <= inset / inner) continue;
       final path = Path()
-        ..arcTo(Rect.fromCircle(center: _BudgetArch._centre, radius: outer),
-            middle - half + inset / outer, 2 * (half - inset / outer), true)
-        ..arcTo(Rect.fromCircle(center: _BudgetArch._centre, radius: inner),
-            middle + half - inset / inner, -2 * (half - inset / inner), false)
+        ..arcTo(
+            Rect.fromCircle(center: _BudgetArchState._centre, radius: outer),
+            middle - half + inset / outer,
+            2 * (half - inset / outer),
+            true)
+        ..arcTo(
+            Rect.fromCircle(center: _BudgetArchState._centre, radius: inner),
+            middle + half - inset / inner,
+            -2 * (half - inset / inner),
+            false)
         ..close();
       final color = assetHue(category);
       canvas

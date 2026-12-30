@@ -11,6 +11,26 @@ MemoryStore signedIn([Map<String, String>? extra]) =>
     MemoryStore({'session_token': 'token', ...?extra});
 
 void main() {
+  testWidgets('the login picture opens only once the page is on screen',
+      (tester) async {
+    await pumpApp(tester, server: FakeServer(), store: MemoryStore());
+    final arch = find.byWidgetPredicate((w) =>
+        w is TweenAnimationBuilder<double> &&
+        w.duration == const Duration(milliseconds: 1100));
+    double end() =>
+        tester.widget<TweenAnimationBuilder<double>>(arch).tween.end!;
+    expect(end(), 0);
+
+    // Decoding the logo needs real time.
+    for (var i = 0; i < 50 && end() == 0; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(end(), 1);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('sign in with a second factor reaches home', (tester) async {
     final server = FakeServer()
       ..overrides['POST /auth/login'] =
