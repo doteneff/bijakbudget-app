@@ -115,6 +115,8 @@ void main() {
     await tester.enterText(field('Email'), 'rani@example.com');
     await tapOn(tester, find.text('Lupa kata sandi?'));
     await tapOn(tester, find.text('Kirim kode')); // the email is carried along
+    // The code only sets a new password. It does not sign in on its own.
+    expect(find.text('Masuk tanpa mengganti'), findsNothing);
     await tester.enterText(field('Kode'), '123456');
     await tester.enterText(field('Kata sandi baru'), 'pendek');
     await tapOn(tester, find.text('Simpan dan masuk'));

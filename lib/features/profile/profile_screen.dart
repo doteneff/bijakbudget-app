@@ -85,14 +85,8 @@ class ProfileScreen extends ConsumerWidget {
               'Listrik, internet, cicilan', const BillsScreen()),
           link(PhosphorIconsDuotone.shapes, 'fun', 'Kategori', 'Ikon dan batas',
               const CategoriesScreen()),
-          link(
-              PhosphorIconsDuotone.lockKey,
-              'transport',
-              'Keamanan',
-              user.totpEnabled
-                  ? 'Verifikasi dua langkah aktif'
-                  : 'Kunci dan kata sandi',
-              const SecurityScreen()),
+          link(PhosphorIconsDuotone.lockKey, 'transport', 'Keamanan',
+              'Kata sandi dan kunci', const SecurityScreen()),
         ]),
         const SectionTitle('Tampilan'),
         Padding(

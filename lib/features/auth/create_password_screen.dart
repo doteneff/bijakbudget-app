@@ -4,8 +4,8 @@ import '../../core/providers/session_provider.dart';
 import '../../core/widgets/ui.dart';
 import 'auth_scaffold.dart';
 
-/// Comes before home for an account that so far only signs in with Google, Yahoo or
-/// an emailed code, so it keeps working if those are ever dropped.
+/// Comes before home for an account that so far only signs in with Google or Yahoo,
+/// so it keeps working if those are ever dropped.
 class CreatePasswordScreen extends ConsumerStatefulWidget {
   const CreatePasswordScreen({super.key});
 

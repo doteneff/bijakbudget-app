@@ -524,11 +524,11 @@ void main() {
     expect(monthLeft, findsWidgets);
   });
 
-  testWidgets('registering and signing in by email code reach home',
+  testWidgets('registering and resetting a password reach home',
       (tester) async {
     final server = FakeServer()
       ..overrides['POST /auth/register'] = (200, {'token': 'a', 'user': user})
-      ..overrides['POST /auth/otp/verify'] =
+      ..overrides['POST /auth/password/reset'] =
           (200, {'token': 'b', 'user': user});
     await pumpApp(tester, server: server, store: MemoryStore());
     await centre(tester, find.text('Belum punya akun? Daftar'));
@@ -543,12 +543,15 @@ void main() {
     await tester.tap(find.text('Daftar'));
     await tester.pumpAndSettle();
     expect(find.text('Kata sandinya belum sama'), findsOneWidget);
-    expect(server.requests.any((r) => r.path.endsWith('/register')), isFalse);
+    expect(server.requests.any((r) => r.path.contains('/register')), isFalse);
 
     await tester.enterText(field('Ulangi kata sandi'), 'rahasia123');
     await centre(tester, find.text('Daftar'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Daftar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Kode'), '123456');
+    await tester.tap(find.text('Buat akun'));
     await tester.pumpAndSettle();
     expect(monthLeft, findsWidgets);
     expect(find.text('Mulai bijak hari ini.'), findsNothing);
@@ -571,9 +574,10 @@ void main() {
     await tester.tap(find.text('Kirim kode'));
     await tester.pumpAndSettle();
     await tester.enterText(field('Kode'), '123456');
-    await centre(tester, find.text('Masuk tanpa mengganti'));
+    await tester.enterText(field('Kata sandi baru'), 'sandi-baru-123');
+    await centre(tester, find.text('Simpan dan masuk'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Masuk tanpa mengganti'));
+    await tester.tap(find.text('Simpan dan masuk'));
     await tester.pumpAndSettle();
     expect(find.text('Buat kata sandi baru.'), findsNothing);
     expect(find.byTooltip('Beranda'), findsOneWidget);
