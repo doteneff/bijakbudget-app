@@ -13,11 +13,12 @@ class SocialSignIn {
   /// API checks on a different route.
   Future<String?> googleIdToken() async {
     if (kIsWeb) return _firebaseToken(GoogleAuthProvider());
+    // Google Play services can remember an account, even from an earlier
+    // install, and would use it without showing the chooser.
+    await _google().signOut();
     final account = await _google().signIn();
     if (account == null) return null;
     final token = (await account.authentication).idToken;
-    // Forget the account so the chooser appears again next time.
-    await _google().signOut();
     if (token == null) throw Exception('Google tidak memberikan token');
     return token;
   }
