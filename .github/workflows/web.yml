@@ -1,6 +1,8 @@
-# Publishes the web app to GitHub Pages. Needs two repository settings:
-#   Pages > Source: GitHub Actions
-#   Secrets and variables > Actions > Variables > API_URL: https://<service>.onrender.com
+# Publishes the web app to Firebase Hosting, at the site named in firebase.json.
+# Needs two settings under Secrets and variables > Actions:
+#   Variables > API_URL: https://<service>.onrender.com
+#   Secrets > FIREBASE_SERVICE_ACCOUNT: JSON key of a service account that has the roles
+#     Firebase Hosting Admin and API Keys Viewer
 name: Web app
 
 on:
@@ -10,21 +12,17 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: web
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     env:
       FLUTTER_VERSION: 3.41.6
+      FIREBASE_TOOLS_VERSION: 16.0.1
       API_URL: ${{ vars.API_URL }}
     steps:
       - name: Check that the API address is set
@@ -33,6 +31,13 @@ jobs:
             https://*) ;;
             *) echo "::error::Set the repository variable API_URL to the https address of the API"; exit 1 ;;
           esac
+      - name: Check that the Firebase key is set
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Set the repository secret FIREBASE_SERVICE_ACCOUNT to the service account's JSON key"; exit 1
+          fi
       - uses: actions/checkout@v7
       - name: Install Flutter
         run: |
@@ -40,10 +45,15 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get --enforce-lockfile
       - run: flutter test
-      - run: flutter build web --release --base-href "/${GITHUB_REPOSITORY#*/}/" --dart-define=API_URL="${API_URL%/}"
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - run: flutter build web --release --dart-define=API_URL="${API_URL%/}"
+      - uses: actions/setup-node@v6
         with:
-          path: build/web
-      - id: deploy
-        uses: actions/deploy-pages@v5
+          node-version: 24
+      - name: Publish
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-key.json
+        run: |
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          printf '%s' "$KEY" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          npx --yes "firebase-tools@$FIREBASE_TOOLS_VERSION" deploy --only hosting --project bijakbudget-app --non-interactive
