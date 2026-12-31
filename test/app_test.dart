@@ -524,7 +524,7 @@ void main() {
     expect(monthLeft, findsWidgets);
   });
 
-  testWidgets('registering and signing in by email code reach home',
+  testWidgets('registering and resetting a password reach home',
       (tester) async {
     final server = FakeServer()
       ..overrides['POST /auth/register'] = (200, {'token': 'a', 'user': user})
@@ -543,12 +543,15 @@ void main() {
     await tester.tap(find.text('Daftar'));
     await tester.pumpAndSettle();
     expect(find.text('Kata sandinya belum sama'), findsOneWidget);
-    expect(server.requests.any((r) => r.path.endsWith('/register')), isFalse);
+    expect(server.requests.any((r) => r.path.contains('/register')), isFalse);
 
     await tester.enterText(field('Ulangi kata sandi'), 'rahasia123');
     await centre(tester, find.text('Daftar'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Daftar'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Kode'), '123456');
+    await tester.tap(find.text('Buat akun'));
     await tester.pumpAndSettle();
     expect(monthLeft, findsWidgets);
     expect(find.text('Mulai bijak hari ini.'), findsNothing);
