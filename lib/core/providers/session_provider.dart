@@ -92,9 +92,6 @@ class SessionNotifier extends Notifier<Session> {
       _accept(await _api.auth(
           'register', {'name': name, 'email': email, 'password': password}));
 
-  Future<void> verifyEmailCode(String email, String code) async =>
-      _accept(await _api.auth('otp/verify', {'email': email, 'code': code}));
-
   Future<void> resetPassword(
           String email, String code, String password) async =>
       _accept(await _api.auth('password/reset',

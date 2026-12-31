@@ -528,7 +528,7 @@ void main() {
       (tester) async {
     final server = FakeServer()
       ..overrides['POST /auth/register'] = (200, {'token': 'a', 'user': user})
-      ..overrides['POST /auth/otp/verify'] =
+      ..overrides['POST /auth/password/reset'] =
           (200, {'token': 'b', 'user': user});
     await pumpApp(tester, server: server, store: MemoryStore());
     await centre(tester, find.text('Belum punya akun? Daftar'));
@@ -571,9 +571,10 @@ void main() {
     await tester.tap(find.text('Kirim kode'));
     await tester.pumpAndSettle();
     await tester.enterText(field('Kode'), '123456');
-    await centre(tester, find.text('Masuk tanpa mengganti'));
+    await tester.enterText(field('Kata sandi baru'), 'sandi-baru-123');
+    await centre(tester, find.text('Simpan dan masuk'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Masuk tanpa mengganti'));
+    await tester.tap(find.text('Simpan dan masuk'));
     await tester.pumpAndSettle();
     expect(find.text('Buat kata sandi baru.'), findsNothing);
     expect(find.byTooltip('Beranda'), findsOneWidget);

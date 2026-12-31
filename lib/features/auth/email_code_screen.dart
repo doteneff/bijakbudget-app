@@ -5,7 +5,6 @@ import '../../core/widgets/ui.dart';
 import 'auth_scaffold.dart';
 
 /// Forgotten password: ask for a code by email, then choose a new password with it.
-/// The code also signs in on its own.
 class EmailCodeScreen extends ConsumerStatefulWidget {
   /// Already typed on the login screen.
   final String email;
@@ -56,18 +55,6 @@ class _EmailCodeScreenState extends ConsumerState<EmailCodeScreen> {
             .resetPassword(_email.text.trim(), _code.text, _password.text));
   }
 
-  Future<void> _signIn() async {
-    if (_code.text.length != 6) {
-      showMessage(context, 'Masukkan 6 angka dari email');
-      return;
-    }
-    await attempt(
-        context,
-        () => ref
-            .read(sessionProvider.notifier)
-            .verifyEmailCode(_email.text.trim(), _code.text));
-  }
-
   @override
   Widget build(BuildContext context) {
     // Back from the code returns to the address, to correct it.
@@ -107,18 +94,8 @@ class _EmailCodeScreenState extends ConsumerState<EmailCodeScreen> {
                 ),
                 const SizedBox(height: 16),
                 BusyButton('Simpan dan masuk', onPressed: _reset),
-                const SizedBox(height: 10),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  children: [
-                    TextButton(
-                        onPressed: _resend,
-                        child: const Text('Kirim ulang kode')),
-                    TextButton(
-                        onPressed: _signIn,
-                        child: const Text('Masuk tanpa mengganti')),
-                  ],
-                ),
+                TextButton(
+                    onPressed: _resend, child: const Text('Kirim ulang kode')),
               ]
             : [
                 TextField(
