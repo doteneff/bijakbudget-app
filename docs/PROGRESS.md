@@ -12,7 +12,8 @@ Backend counterpart: `bijakbudget-api/docs/PROGRESS.md`.
 | Budget on a certain date | Beranda > tap the date, or use the arrows |
 | Assets | Aset tab |
 | Gmail / Yahoo sign-in | Login screen |
-| OTP sign-in, forgotten password | "Lupa kata sandi?" on the login screen: a 6-digit code by email, with or without a new password |
+| Registering | "Daftar" on the login screen; a 6-digit code by email proves the address before the account exists |
+| Forgotten password | "Lupa kata sandi?" on the login screen: a 6-digit code by email, then a new password |
 | Recurring bills and installments | + > Tagihan, or Akun > Tagihan rutin; "Bayar" records the expense and moves the due date on |
 | Wallet balances | "Dibayar dari" / "Masuk ke" on a transaction; cash, bank and e-wallet assets |
 | Budget carry-over | A month without a budget uses the latest earlier one; Beranda says which |

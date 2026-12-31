@@ -73,6 +73,9 @@ class ApiClient {
   Future<Json> auth(String path, Json body) async =>
       await _send('POST', '/auth/$path', body: body) as Json;
 
+  Future<void> requestRegisterCode(String email) =>
+      _send('POST', '/auth/register/code', body: {'email': email});
+
   Future<void> requestEmailCode(String email) =>
       _send('POST', '/auth/otp/request', body: {'email': email});
 
