@@ -143,6 +143,7 @@ class AppTheme {
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: border(Colors.transparent),
         enabledBorder: border(c.outlineVariant),
+        disabledBorder: border(c.outlineVariant),
         focusedBorder: border(c.primary, 1.4),
         errorBorder: border(c.error),
         focusedErrorBorder: border(c.error, 1.4),
