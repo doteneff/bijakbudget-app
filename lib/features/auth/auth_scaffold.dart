@@ -429,6 +429,83 @@ class _PasswordFieldState extends State<PasswordField> {
       );
 }
 
+/// A new password typed twice, with its rules ticked off below. Needs a [Form] above it.
+class NewPasswordFields extends StatelessWidget {
+  final TextEditingController password, repeat;
+  final VoidCallback onSubmitted;
+
+  const NewPasswordFields(this.password, this.repeat,
+      {super.key, required this.onSubmitted});
+
+  bool get _longEnough => password.text.length >= 8;
+  bool get _same => repeat.text.isNotEmpty && repeat.text == password.text;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PasswordField(password,
+              isNew: true,
+              validator: (_) =>
+                  _longEnough ? null : 'Pakai minimal 8 karakter'),
+          const SizedBox(height: 12),
+          PasswordField(repeat,
+              label: 'Ulangi kata sandi',
+              isNew: true,
+              validator: (_) => _same ? null : 'Kata sandinya belum sama',
+              onSubmitted: onSubmitted),
+          const SizedBox(height: 14),
+          ListenableBuilder(
+            listenable: Listenable.merge([password, repeat]),
+            builder: (context, _) => Wrap(
+              spacing: 18,
+              runSpacing: 6,
+              children: [
+                _Check('Minimal 8 karakter', _longEnough),
+                _Check('Keduanya sama', _same),
+              ],
+            ),
+          ),
+        ],
+      );
+}
+
+/// A password rule that ticks itself while typing.
+class _Check extends StatelessWidget {
+  final String label;
+  final bool met;
+
+  const _Check(this.label, this.met);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final color = met ? colors.income : colors.onSurfaceVariant;
+    return Semantics(
+      checked: met,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedSwitcher(
+            duration: motion(context, 240),
+            child: Icon(
+                met
+                    ? PhosphorIconsFill.checkCircle
+                    : PhosphorIconsRegular.circle,
+                key: ValueKey(met),
+                size: 18,
+                color: color),
+          ),
+          const SizedBox(width: 6),
+          Text(label,
+              style: TextStyle(
+                  fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+        ],
+      ),
+    );
+  }
+}
+
 String? validateEmail(String? v) =>
     RegExp(r'^\S+@\S+\.\S+$').hasMatch(v?.trim() ?? '')
         ? null
