@@ -37,7 +37,8 @@ class AuthScaffold extends StatelessWidget {
         body: SingleChildScrollView(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _width),
+              constraints:
+                  BoxConstraints(maxWidth: wide ? _width : double.infinity),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

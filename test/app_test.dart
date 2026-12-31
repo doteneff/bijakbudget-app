@@ -617,6 +617,29 @@ void main() {
         'personal');
   });
 
+  testWidgets('the card for a missing budget spans the page', (tester) async {
+    // The test font is wide enough to fill the card by itself.
+    tester.platformDispatcher.textScaleFactorTestValue = 0.4;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpApp(tester,
+        server: FakeServer()..budget = null, store: signedIn());
+    final card = tester.getRect(find.ancestor(
+        of: find.textContaining('Belum ada anggaran'),
+        matching: find.byType(Aura)));
+    final page = tester.getRect(find.byType(ListView).first);
+    expect(card.left - page.left, 16);
+    expect(page.right - card.right, 16);
+  });
+
+  testWidgets('the login banner reaches both sides in the desktop frame',
+      (tester) async {
+    tester.view.physicalSize = const Size(480, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, server: FakeServer(), store: MemoryStore());
+    expect(tester.getSize(find.byType(Aura)).width, 480);
+  });
+
   testWidgets('the sign-in headline is centred', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;

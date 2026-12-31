@@ -174,7 +174,8 @@ class _Balance extends ConsumerWidget {
         context, BudgetSheet(month: summary.date, current: budget));
 
     if (budget == null) {
-      return Padding(
+      return Container(
+        width: double.infinity,
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
         child: Aura(
           padding: const EdgeInsets.all(22),
