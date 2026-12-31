@@ -415,6 +415,7 @@ class _PasswordFieldState extends State<PasswordField> {
             : TextInputAction.done,
         decoration: InputDecoration(
           labelText: widget.label,
+          errorMaxLines: 2,
           suffixIcon: IconButton(
             tooltip:
                 _hidden ? 'Tampilkan kata sandi' : 'Sembunyikan kata sandi',
@@ -432,10 +433,11 @@ class _PasswordFieldState extends State<PasswordField> {
 /// A new password typed twice, with its rules ticked off below. Needs a [Form] above it.
 class NewPasswordFields extends StatelessWidget {
   final TextEditingController password, repeat;
+  final String label;
   final VoidCallback onSubmitted;
 
   const NewPasswordFields(this.password, this.repeat,
-      {super.key, required this.onSubmitted});
+      {super.key, this.label = 'Kata sandi', required this.onSubmitted});
 
   bool get _longEnough => password.text.length >= 8;
   bool get _same => repeat.text.isNotEmpty && repeat.text == password.text;
@@ -445,6 +447,7 @@ class NewPasswordFields extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           PasswordField(password,
+              label: label,
               isNew: true,
               validator: (_) =>
                   _longEnough ? null : 'Pakai minimal 8 karakter'),
