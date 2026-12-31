@@ -10,7 +10,31 @@ import 'fake_app.dart';
 MemoryStore signedIn([Map<String, String>? extra]) =>
     MemoryStore({'session_token': 'token', ...?extra});
 
+/// What is left this month. On the last day of a month home shows it twice, because the
+/// daily allowance is then the same amount.
+final monthLeft = find.text('Rp 3.535.000');
+
 void main() {
+  testWidgets('the login picture opens only once the page is on screen',
+      (tester) async {
+    await pumpApp(tester, server: FakeServer(), store: MemoryStore());
+    final arch = find.byWidgetPredicate((w) =>
+        w is TweenAnimationBuilder<double> &&
+        w.duration == const Duration(milliseconds: 1100));
+    double end() =>
+        tester.widget<TweenAnimationBuilder<double>>(arch).tween.end!;
+    expect(end(), 0);
+
+    // Decoding the logo needs real time.
+    for (var i = 0; i < 50 && end() == 0; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(end(), 1);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('sign in with a second factor reaches home', (tester) async {
     final server = FakeServer()
       ..overrides['POST /auth/login'] =
@@ -31,7 +55,7 @@ void main() {
     await tester.tap(find.text('Verifikasi'));
     await tester.pumpAndSettle();
     expect(find.text('Sisa anggaran per hari ini'), findsOneWidget);
-    expect(find.text('Rp 3.535.000'), findsOneWidget);
+    expect(monthLeft, findsWidgets);
     expect(store.values['session_token'], 'new-token');
   });
 
@@ -470,12 +494,12 @@ void main() {
         store: signedIn({'biometric_lock': 'true'}),
         deviceAuth: device);
     expect(find.text('Terkunci'), findsOneWidget);
-    expect(find.text('Rp 3.535.000'), findsNothing);
+    expect(monthLeft, findsNothing);
 
     device.succeed = true;
     await tester.tap(find.text('Buka kunci'));
     await tester.pumpAndSettle();
-    expect(find.text('Rp 3.535.000'), findsOneWidget);
+    expect(monthLeft, findsWidgets);
   });
 
   testWidgets('a rejected session returns to login', (tester) async {
@@ -497,7 +521,7 @@ void main() {
     server.overrides.clear();
     await tester.tap(find.text('Coba lagi'));
     await tester.pumpAndSettle();
-    expect(find.text('Rp 3.535.000'), findsOneWidget);
+    expect(monthLeft, findsWidgets);
   });
 
   testWidgets('registering and signing in by email code reach home',
@@ -526,7 +550,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Daftar'));
     await tester.pumpAndSettle();
-    expect(find.text('Rp 3.535.000'), findsOneWidget);
+    expect(monthLeft, findsWidgets);
     expect(find.text('Mulai bijak hari ini.'), findsNothing);
 
     await tester.tap(find.byTooltip('Akun'));
